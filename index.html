@@ -1,0 +1,3082 @@
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChemMaster v3 — 大学受験化学 知識定着アプリ</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --cyan: #0284c7;
+      --emerald: #059669;
+      --purple: #7c3aed;
+      --orange: #ea580c;
+      --amber: #d97706;
+      --rose: #e11d48;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 16px; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Inter", sans-serif;
+      line-height: 1.6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .container { max-width: 880px; margin: 0 auto; padding: 12px 12px 96px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.2rem; color: var(--text); }
+    .brand-badge { font-size: 0.74rem; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+    .header-actions { display: flex; gap: 8px; }
+    button {
+      font-family: inherit; cursor: pointer; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--text); border-radius: 10px;
+      padding: 9px 13px; font-size: 0.92rem; font-weight: 700; transition: 0.15s;
+    }
+    button:hover { border-color: var(--cyan); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-emerald { background: #059669; border-color: #059669; color: #ffffff; }
+    .btn-rose { background: #e11d48; border-color: #e11d48; color: #ffffff; }
+
+    /* Mode Tabs */
+    .mode-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    @media (max-width: 560px) { .mode-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .mode-tab {
+      padding: 11px 8px; text-align: center; border-radius: 12px;
+      background: var(--surface); border: 1.5px solid var(--border); font-size: 0.9rem; color: var(--text);
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    .mode-tab.active { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+    .mode-count { display: block; font-size: 0.76rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .mode-tab.active .mode-count { color: #0284c7; }
+
+    /* Recommend Card */
+    .rec-card {
+      background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+      border: 1.5px solid #38bdf8; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .rec-title { font-size: 0.82rem; color: #0369a1; font-weight: 800; }
+    .rec-main { font-size: 1.08rem; font-weight: 800; margin: 3px 0; color: #0f172a; }
+    .rec-reason { font-size: 0.86rem; color: #334155; }
+
+    /* Summary Grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    @media (max-width: 520px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; text-align: center; box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    .stat-val { font-size: 1.35rem; font-weight: 800; }
+    .stat-lbl { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
+    /* Filter Bars */
+    .filter-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; align-items: center; }
+    .filter-label { font-size: 0.82rem; color: var(--muted); font-weight: 800; margin-right: 4px; }
+    .pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 0.84rem;
+      background: var(--surface); border: 1.5px solid var(--border); color: var(--muted);
+    }
+    .pill.active { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+
+    /* Domain & Multi-Select Theme Chips */
+    .domain-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    }
+    .domain-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .domain-title { font-weight: 800; font-size: 1rem; display: flex; align-items: center; gap: 7px; color: var(--text); }
+    .theme-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .theme-chip {
+      flex: 1 1 220px; text-align: left; padding: 10px 12px; border-radius: 10px;
+      background: var(--surface2); border: 1.5px solid var(--border);
+    }
+    .theme-chip.selected { border-color: #0284c7; background: #eff6ff; box-shadow: 0 0 0 1px #0284c7; }
+    .theme-chip-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.92rem; font-weight: 800; color: var(--text); }
+    .theme-chip-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; font-weight: 500; }
+    .prog-track { height: 6px; background: #e2e8f0; border-radius: 999px; margin-top: 8px; overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
+
+    /* Bottom Action Bar */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border); padding: 10px 14px; z-index: 20;
+    }
+    .bottom-inner { max-width: 880px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+    .bottom-inner .btn-primary { flex: 1; padding: 12px; font-size: 1rem; }
+
+    /* Quiz Screen */
+    .quiz-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
+    .quiz-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.88rem; color: var(--muted); font-weight: 700; }
+    .lv-badge { font-size: 0.76rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: #f8fafc; border: 1.5px solid var(--border); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+    }
+    .q-prompt { font-size: 1.15rem; font-weight: 800; line-height: 1.65; margin-bottom: 14px; color: var(--text); }
+    .svg-box {
+      background: #ffffff; border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 6px; margin: 10px 0 12px; overflow: hidden; position: relative; cursor: zoom-in;
+    }
+    .svg-box svg { width: 100%; height: auto; display: block; }
+    .svg-zoom-hint { font-size: 0.74rem; color: var(--muted); text-align: right; margin-top: 3px; font-weight: 700; }
+
+    .choice-list { display: flex; flex-direction: column; gap: 9px; }
+    .choice-btn {
+      text-align: left; padding: 12px 14px; border-radius: 10px;
+      background: var(--surface2); border: 1.5px solid var(--border); color: var(--text);
+      font-size: 0.98rem; font-weight: 700; line-height: 1.5;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .choice-btn.selected { border-color: #0284c7; background: #eff6ff; }
+    .choice-btn.correct { border-color: #059669; background: #d1fae5; color: #064e3b; }
+    .choice-btn.wrong { border-color: #e11d48; background: #ffe4e6; color: #881337; }
+    .choice-why { font-size: 0.85rem; font-weight: 600; color: #334155; margin-top: 4px; padding-top: 5px; border-top: 1px dashed rgba(15,23,42,0.2); }
+
+    .answer-box {
+      background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 14px; margin-top: 12px;
+    }
+    .core-line { font-size: 1.04rem; font-weight: 800; color: #0f172a; margin-bottom: 6px; line-height: 1.55; }
+    .swatch-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; background: #ffffff; border: 1.5px solid var(--border);
+      font-size: 0.82rem; font-weight: 800; margin-bottom: 8px; color: var(--text);
+    }
+    .swatch-dot { width: 13px; height: 13px; border-radius: 50%; border: 1px solid #334155; }
+    details.detail-acc { margin-top: 8px; font-size: 0.9rem; color: #334155; }
+    details.detail-acc summary { cursor: pointer; color: var(--cyan); font-weight: 800; font-size: 0.88rem; }
+
+    .fc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .fc-rate-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 10px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      width: 100%; max-width: 860px; max-height: 92vh; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 20px 40px rgba(15,23,42,0.2);
+    }
+    .modal-head {
+      padding: 12px 16px; border-bottom: 1px solid var(--border); background: #f8fafc;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .modal-body { padding: 14px 16px; overflow-y: auto; }
+    .ref-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .ref-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 8px; }
+    .ref-table th, .ref-table td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
+    .ref-table th { background: #f1f5f9; font-weight: 800; }
+
+    .red-key { background: #ffe4e6; color: #be123c; padding: 1px 6px; border-radius: 4px; font-weight: 800; }
+    body.red-sheet-on .red-key { background: #e11d48; color: transparent; border: 1px solid #e11d48; user-select: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    body.red-sheet-on .red-key.peek { background: #fff1f2; color: #be123c; border: 1px dashed #e11d48; }
+
+    textarea, input[type="text"] {
+      width: 100%; background: #ffffff; color: var(--text); border: 1.5px solid var(--border);
+      border-radius: 8px; padding: 9px 11px; font-family: inherit; font-size: 0.92rem;
+    }
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #ffffff; border: 1px solid #38bdf8;
+      padding: 9px 16px; border-radius: 999px; font-size: 0.86rem; font-weight: 700;
+      z-index: 100; display: none;
+    }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span>⚗️ ChemMaster</span>
+        <span class="brand-badge">v3.0 知識定着特化</span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-open-ref">📖 図録・資料</button>
+        <button id="btn-open-settings">⚙️ 設定・追加</button>
+      </div>
+    </header>
+
+    <!-- HOME VIEW -->
+    <main id="view-home">
+      <div class="mode-tabs" id="mode-tabs">
+        <button class="mode-tab active" data-mode="flashcard">⭕ フラッシュカード<span class="mode-count" id="cnt-flashcard">0問</span></button>
+        <button class="mode-tab" data-mode="choice4">📝 4択演習<span class="mode-count" id="cnt-choice4">0問</span></button>
+        <button class="mode-tab" data-mode="flowchart">🔄 フローチャート<span class="mode-count" id="cnt-flowchart">0問</span></button>
+        <button class="mode-tab" data-mode="multi">☑️ すべて選べ<span class="mode-count" id="cnt-multi">0問</span></button>
+      </div>
+
+      <section class="rec-card" id="rec-card">
+        <div>
+          <div class="rec-title">🎯 次のおすすめセッション</div>
+          <div class="rec-main" id="rec-main">読み込み中...</div>
+          <div class="rec-reason" id="rec-reason"></div>
+        </div>
+        <button class="btn-primary" id="btn-start-rec">おすすめ開始</button>
+      </section>
+
+      <section class="stats-grid">
+        <div class="stat-box"><div class="stat-val" style="color:var(--emerald)" id="stat-mastered">0</div><div class="stat-lbl">習得済み</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:var(--amber)" id="stat-review">0</div><div class="stat-lbl">要復習</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:var(--muted)" id="stat-unseen">0</div><div class="stat-lbl">未着手</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:var(--cyan)" id="stat-total">0</div><div class="stat-lbl">選択範囲問題数</div></div>
+      </section>
+
+      <div class="filter-row" id="level-filters">
+        <span class="filter-label">難易度:</span>
+        <button class="pill active" data-lv="ALL">全レベル</button>
+        <button class="pill" data-lv="1">Lv.1 基礎</button>
+        <button class="pill" data-lv="2">Lv.2 標準</button>
+        <button class="pill" data-lv="3">Lv.3 発展</button>
+      </div>
+
+      <div class="filter-row" id="status-filters">
+        <span class="filter-label">状態:</span>
+        <button class="pill active" data-st="ALL">全問</button>
+        <button class="pill" data-st="WEAK">🔥 未習得・要復習</button>
+        <button class="pill" data-st="PINNED">📌 ピン留め</button>
+        <button class="pill" id="btn-select-all-themes" style="margin-left:auto;color:var(--cyan);">全テーマ選択</button>
+        <button class="pill" id="btn-clear-themes">選択解除</button>
+      </div>
+
+      <div id="domains-container"></div>
+    </main>
+
+    <!-- QUIZ VIEW -->
+    <main id="view-quiz" class="hidden">
+      <div class="quiz-top">
+        <button id="btn-back-home">← ホーム</button>
+        <div class="quiz-meta">
+          <span id="quiz-progress">1 / 10</span>
+          <span id="quiz-theme-name"></span>
+          <span class="lv-badge" id="quiz-lv-badge">Lv.1</span>
+        </div>
+        <div class="header-actions">
+          <button id="btn-quiz-ref">📖 図録</button>
+          <button id="btn-quiz-pin">☆</button>
+        </div>
+      </div>
+
+      <div id="quiz-stage"></div>
+    </main>
+  </div>
+
+  <!-- BOTTOM BAR (Home only) -->
+  <div class="bottom-bar" id="bottom-bar">
+    <div class="bottom-inner">
+      <button id="btn-bottom-ref">📖 図録・資料</button>
+      <button class="btn-primary" id="btn-start-quiz">選択範囲で演習開始（0問）</button>
+    </div>
+  </div>
+
+  <!-- SVG ZOOM MODAL -->
+  <div class="modal-backdrop" id="modal-svg-zoom" style="z-index:120;">
+    <div class="modal" style="max-width:96vw;max-height:94vh;">
+      <div class="modal-head">
+        <strong>🔍 図解拡大表示</strong>
+        <button id="btn-close-zoom">✕ 閉じる</button>
+      </div>
+      <div class="modal-body" id="svg-zoom-body" style="overflow:auto;background:#ffffff;"></div>
+    </div>
+  </div>
+
+  <!-- REFERENCE MODAL -->
+  <div class="modal-backdrop" id="modal-ref">
+    <div class="modal">
+      <div class="modal-head">
+        <strong>📖 頻出まとめ図録・精密SVG資料</strong>
+        <div class="header-actions">
+          <button id="btn-toggle-red">🟥 赤シート: OFF</button>
+          <button id="btn-close-ref">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="filter-row" style="margin-bottom:10px;">
+          <input type="text" id="ref-search" placeholder="キーワード検索（例：ハーバー、Fe、分液、濃硫酸）" />
+        </div>
+        <div class="ref-tabs" id="ref-tabs"></div>
+        <div id="ref-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS & DATA IMPORT MODAL -->
+  <div class="modal-backdrop" id="modal-settings">
+    <div class="modal">
+      <div class="modal-head">
+        <strong>⚙️ 設定・問題データの追加</strong>
+        <button id="btn-close-settings">✕</button>
+      </div>
+      <div class="modal-body">
+        <h4 style="margin:0 0 6px;">1. 問題データ(JSON)を追加</h4>
+        <p style="font-size:0.78rem;color:var(--muted);margin:0 0 8px;">
+          後から問題を追加できます。配列JSON（<code>[{id, domain, theme, level, type, prompt, ...}]</code>）を貼り付けてください。
+        </p>
+        <textarea id="import-json-input" rows="5" placeholder='[{"id":"custom_1","domain":"inorganic","theme":"i_industry","level":1,"type":"flashcard","prompt":"ハーバー法の触媒はFe3O4である。","oxAnswer":true,"core":"○：Fe3O4主体触媒・400〜500℃・200〜300気圧。"}]'></textarea>
+        <div class="filter-row" style="margin-top:8px;">
+          <button class="btn-primary" id="btn-import-json">JSONを追加</button>
+          <button id="btn-clear-custom">追加データを削除</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+        <h4 style="margin:0 0 6px;">2. 学習データのバックアップ・初期化</h4>
+        <div class="filter-row">
+          <button id="btn-export-prog">進捗JSONをコピー</button>
+          <button class="btn-rose" id="btn-reset-prog">学習進捗をリセット</button>
+        </div>
+        <div id="reset-confirm-row" class="filter-row hidden" style="background:#ffe4e6;padding:8px;border-radius:8px;">
+          <span style="font-size:0.8rem;">本当にすべての定着度・ピン留めを削除しますか？</span>
+          <button class="btn-rose" id="btn-reset-confirm">はい、削除する</button>
+          <button id="btn-reset-cancel">キャンセル</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modular Data Files (inlined during single-file build) -->
+  <script>
+// ChemMaster v3 - Theme & Domain Definitions
+window.CHEM_DOMAINS = [
+  {
+    id: 'theory',
+    name: '理論化学（知識・定性）',
+    badge: '理論',
+    color: '#38bdf8',
+    themes: [
+      { id: 't_crystal', name: '結晶格子・化学結合', desc: '単位格子・配位数・結合の強さ・結晶の性質' },
+      { id: 't_state_colloid', name: '気体・溶液・コロイド', desc: '理想気体/実在気体・溶解度・コロイドの性質' },
+      { id: 't_eq_rate', name: '反応速度・化学平衡', desc: '触媒の働き・ルシャトリエの原理・電離平衡' },
+      { id: 't_acid_ox', name: '酸と塩基・酸化還元', desc: '強弱の分類・指示薬の変色・酸化剤と還元剤' },
+      { id: 't_battery', name: '電池・電気分解', desc: 'ダニエル/鉛蓄/燃料電池・電気分解の極板変化' }
+    ]
+  },
+  {
+    id: 'inorganic',
+    name: '無機化学',
+    badge: '無機',
+    color: '#34d399',
+    themes: [
+      { id: 'i_gas', name: '気体の製法・捕集・乾燥', desc: '発生反応・水上/上方/下方置換・乾燥剤の適否' },
+      { id: 'i_industry', name: '工業的製法', desc: 'ハーバーボッシュ・オストワルト・接触法・ソルベー法等' },
+      { id: 'i_nonmetal', name: '非金属元素', desc: '14〜17族・H・O・N・Sの単体と化合物の性質' },
+      { id: 'i_typical_metal', name: '典型金属・両性元素', desc: '1族・2族・Al/Zn/Sn/Pb・炎色反応と炭酸塩' },
+      { id: 'i_transition', name: '遷移元素・錯イオン', desc: 'Fe/Cu/Ag/Cr/Mnの酸化数・色・錯イオン形状' },
+      { id: 'i_separation', name: '金属イオン系統分離', desc: '沈殿の色・溶解性・H2S/NH3/NaOHによる分離' }
+    ]
+  },
+  {
+    id: 'organic',
+    name: '有機化学',
+    badge: '有機',
+    color: '#c084fc',
+    themes: [
+      { id: 'o_aliphatic', name: '脂肪族・官能基・油脂', desc: 'アルカン〜アルキン・酸化還元・ヨードホルム・銀鏡' },
+      { id: 'o_aromatic', name: '芳香族化合物', desc: 'ベンゼン・フェノール・アニリン・カルボン酸・クメン法' },
+      { id: 'o_separation', name: '芳香族の分液分離', desc: 'NaHCO3/NaOH/HClを用いたエーテル層・水層の分離' },
+      { id: 'o_structure', name: '異性体・構造決定', desc: '不飽和度・立体異性体・官能基の条件反射' }
+    ]
+  },
+  {
+    id: 'polymer',
+    name: '高分子化合物',
+    badge: '高分子',
+    color: '#fb923c',
+    themes: [
+      { id: 'p_sugar_amino', name: '糖類・アミノ酸・核酸', desc: '単糖/二糖/多糖・還元性・等電点・ペプチド結合' },
+      { id: 'p_synthetic', name: '合成高分子・繊維・樹脂', desc: '付加/縮合重合・ナイロン/PET・熱硬化性樹脂・ゴム' }
+    ]
+  }
+];
+
+window.CHEM_LEVELS = {
+  1: { label: 'Lv.1 基礎', desc: '教科書太字・共通テスト土台', color: '#34d399' },
+  2: { label: 'Lv.2 標準', desc: '条件分岐・国公立/共通テスト応用', color: '#38bdf8' },
+  3: { label: 'Lv.3 発展', desc: '難関二次・例外/反応根拠まで網羅', color: '#f472b6' }
+};
+
+</script>
+  <script>
+// ChemMaster v3 - Shared High-Precision SVG Library (Clean Top-Down / 2-Column Tree Layouts)
+window.SVG_LIBRARY = (function () {
+  const DEFS = `
+    <defs>
+      <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+      </marker>
+      <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+      </marker>
+      <marker id="arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+      </marker>
+      <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48"/>
+      </marker>
+      <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+      </marker>
+    </defs>
+  `;
+
+  function nodeBox(x, y, w, h, title, sub, state, colorSwatch) {
+    let fill = '#f8fafc', stroke = '#64748b', titleColor = '#0f172a', subColor = '#475569', strokeW = '2';
+    let displayTitle = title, displaySub = sub;
+    if (state === 'active') {
+      fill = '#dbeafe'; stroke = '#0284c7'; strokeW = '3';
+      displayTitle = '？'; displaySub = 'ここを選択'; titleColor = '#0369a1'; subColor = '#0284c7';
+    } else if (state === 'masked') {
+      fill = '#f1f5f9'; stroke = '#cbd5e1';
+      displayTitle = '？'; displaySub = ''; titleColor = '#94a3b8';
+    } else if (state === 'done') {
+      fill = '#d1fae5'; stroke = '#059669'; strokeW = '2.4';
+      titleColor = '#064e3b'; subColor = '#047857';
+    }
+    const swatch = (colorSwatch && state !== 'active' && state !== 'masked')
+      ? `<circle cx="${x + 15}" cy="${y + h / 2}" r="7" fill="${colorSwatch}" stroke="#334155" stroke-width="1.3"/>`
+      : '';
+    const tx = swatch ? x + w / 2 + 7 : x + w / 2;
+    const ty = displaySub ? y + h / 2 - 5 : y + h / 2 + 5;
+    return `
+      <g>
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"/>
+        ${swatch}
+        <text x="${tx}" y="${ty}" text-anchor="middle" fill="${titleColor}" font-size="15" font-weight="800" font-family="system-ui, sans-serif">${displayTitle}</text>
+        ${displaySub ? `<text x="${tx}" y="${y + h / 2 + 16}" text-anchor="middle" fill="${subColor}" font-size="11.5" font-weight="700" font-family="system-ui, sans-serif">${displaySub}</text>` : ''}
+      </g>
+    `;
+  }
+
+  function edgeLabel(x, y, text, activeOrMasked) {
+    let txt = text, bg = '#ffffff', stroke = '#64748b', fg = '#0f172a';
+    if (activeOrMasked === 'active') {
+      txt = '？'; bg = '#dbeafe'; stroke = '#0284c7'; fg = '#0369a1';
+    } else if (activeOrMasked === 'masked') {
+      txt = '？'; bg = '#f1f5f9'; stroke = '#cbd5e1'; fg = '#94a3b8';
+    }
+    const w = Math.max(64, txt.length * 11 + 18);
+    return `
+      <g>
+        <rect x="${x - w / 2}" y="${y - 13}" width="${w}" height="26" rx="6" fill="${bg}" stroke="${stroke}" stroke-width="1.5"/>
+        <text x="${x}" y="${y + 4.5}" text-anchor="middle" fill="${fg}" font-size="12" font-weight="800" font-family="system-ui, sans-serif">${txt}</text>
+      </g>
+    `;
+  }
+
+  function benzene(cx, cy, r, strokeColor) {
+    const pts = [];
+    for (let i = 0; i < 6; i++) {
+      const ang = (Math.PI / 180) * (60 * i - 90);
+      pts.push(`${(cx + r * Math.cos(ang)).toFixed(1)},${(cy + r * Math.sin(ang)).toFixed(1)}`);
+    }
+    return `
+      <polygon points="${pts.join(' ')}" fill="#ffffff" stroke="${strokeColor || '#7c3aed'}" stroke-width="2.4"/>
+      <circle cx="${cx}" cy="${cy}" r="${(r * 0.54).toFixed(1)}" fill="none" stroke="${strokeColor || '#7c3aed'}" stroke-width="1.6" stroke-dasharray="3.5,2.5"/>
+    `;
+  }
+
+  function stepState(slotIdx, currentStep, revealed, completed) {
+    if (revealed) return 'done';
+    if (completed && completed.includes(slotIdx)) return 'done';
+    if (slotIdx === currentStep) return 'active';
+    if (slotIdx > currentStep) return 'masked';
+    return 'done';
+  }
+
+  const FLOW_RENDERERS = {
+    // Clean Top-Down Flow: Haber-Bosch
+    flow_haber(step, revealed, completed) {
+      const s0 = stepState(0, step, revealed, completed);
+      const s1 = stepState(1, step, revealed, completed);
+      const s2 = stepState(2, step, revealed, completed);
+      const s3 = stepState(3, step, revealed, completed);
+      return `
+        <svg viewBox="0 0 420 390" class="w-full h-auto" role="img" aria-label="ハーバー・ボッシュ法のフロー図">
+          ${DEFS}
+          <text x="12" y="24" fill="#0369a1" font-size="15.5" font-weight="800">ハーバー・ボッシュ法（N₂ + 3H₂ ⇄ 2NH₃）</text>
+          ${nodeBox(35, 42, 230, 52, '原料：N₂ + 3H₂', '混合ガス', 'normal')}
+          <line x1="150" y1="94" x2="150" y2="122" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+          ${nodeBox(35, 126, 230, 52, '高圧圧縮機', '200〜300気圧に加圧', s0)}
+          <line x1="150" y1="178" x2="150" y2="206" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+          ${nodeBox(35, 210, 230, 54, '反応塔：Fe₃O₄ 主体触媒', '400〜500℃で合成', s1)}
+          <line x1="150" y1="264" x2="150" y2="292" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+          ${nodeBox(35, 296, 230, 54, '冷却器で NH₃ 液化分離', '製品：液体 NH₃ を回収', s2, '#38bdf8')}
+          <!-- Clean Right-side Recycle Loop -->
+          <path d="M 265 323 L 340 323 L 340 152 L 270 152" fill="none" stroke="#6366f1" stroke-width="2.4" stroke-dasharray="5,4" marker-end="url(#arr-blue)"/>
+          ${edgeLabel(340, 238, s3 === 'done' ? '未反応N₂・H₂循環' : '循環回収', s3)}
+          <text x="12" y="376" fill="#334155" font-size="12" font-weight="700">● 発熱＆分子数減(4→2)→高圧有利。速度確保のため400〜500℃。</text>
+        </svg>
+      `;
+    },
+
+    // Clean Top-Down Flow: Ostwald
+    flow_ostwald(step, revealed, completed) {
+      const s0 = stepState(0, step, revealed, completed);
+      const s1 = stepState(1, step, revealed, completed);
+      const s2 = stepState(2, step, revealed, completed);
+      const s3 = stepState(3, step, revealed, completed);
+      return `
+        <svg viewBox="0 0 420 405" class="w-full h-auto" role="img" aria-label="オストワルト法のフロー図">
+          ${DEFS}
+          <text x="12" y="24" fill="#047857" font-size="15.5" font-weight="800">オストワルト法（NH₃ → HNO₃ 合成）</text>
+          ${nodeBox(30, 42, 225, 50, '原料：NH₃ + O₂', 'アンモニアの酸化', 'normal')}
+          <line x1="142" y1="92" x2="142" y2="132" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+          ${edgeLabel(220, 112, s0 === 'done' ? 'Pt-Rh触媒 / 800℃' : '触媒・温度', s0)}
+          ${nodeBox(30, 136, 225, 50, 'NO（無色・水に難溶）', '一酸化窒素', s1, '#e2e8f0')}
+          <line x1="142" y1="186" x2="142" y2="226" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+          ${edgeLabel(215, 206, '+ O₂（常温酸化）', 'normal')}
+          ${nodeBox(30, 230, 225, 50, 'NO₂（赤褐色）', '二酸化窒素', s2, '#b45309')}
+          <line x1="142" y1="280" x2="142" y2="320" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-emerald)"/>
+          ${edgeLabel(215, 300, '+ 温水（H₂O）', 'normal')}
+          ${nodeBox(30, 324, 225, 52, 'HNO₃（硝酸）', '3NO₂+H₂O→2HNO₃+NO', 'done')}
+          <!-- Clean Right-side NO Recycle Loop -->
+          <path d="M 255 350 L 352 350 L 352 255 L 260 255" fill="none" stroke="#d97706" stroke-width="2.4" stroke-dasharray="5,4" marker-end="url(#arr-amber)"/>
+          ${edgeLabel(342, 302, s3 === 'done' ? '副生NO循環' : '副生循環', s3)}
+          <text x="12" y="396" fill="#334155" font-size="12" font-weight="700">● 総括式：NH₃ + 2O₂ → HNO₃ + H₂O（副生NOを酸化へ戻す）</text>
+        </svg>
+      `;
+    },
+
+    // Clean Top-Down Flow: Contact Process
+    flow_contact(step, revealed, completed) {
+      const s0 = stepState(0, step, revealed, completed);
+      const s1 = stepState(1, step, revealed, completed);
+      const s2 = stepState(2, step, revealed, completed);
+      const s3 = stepState(3, step, revealed, completed);
+      return `
+        <svg viewBox="0 0 420 405" class="w-full h-auto" role="img" aria-label="接触法のフロー図">
+          ${DEFS}
+          <text x="12" y="24" fill="#b45309" font-size="15.5" font-weight="800">接触法（濃硫酸 H₂SO₄ の製法）</text>
+          ${nodeBox(30, 42, 230, 50, 'S または FeS₂', '空気中で燃焼 (+O₂)', 'normal', '#fde047')}
+          <line x1="145" y1="92" x2="145" y2="124" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+          ${nodeBox(30, 128, 230, 50, 'SO₂（刺激臭）', '二酸化硫黄', s0)}
+          <line x1="145" y1="178" x2="145" y2="218" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+          ${edgeLabel(228, 198, s1 === 'done' ? 'V₂O₅触媒 / 450℃' : '触媒・温度', s1)}
+          ${nodeBox(30, 222, 230, 48, 'SO₃（三酸化硫黄）', '酸化完了', 'normal')}
+          <line x1="145" y1="270" x2="145" y2="310" stroke="#d97706" stroke-width="2.4" marker-end="url(#arr-amber)"/>
+          ${edgeLabel(228, 290, s2 === 'done' ? '濃H₂SO₄に吸収' : '何に吸収？', s2)}
+          ${nodeBox(30, 314, 175, 52, '発煙硫酸', 'H₂SO₄・nSO₃', s3)}
+          <line x1="205" y1="340" x2="258" y2="340" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-emerald)"/>
+          ${nodeBox(262, 314, 145, 52, '濃硫酸 (98%)', '希硫酸で希釈', 'done')}
+          <text x="12" y="390" fill="#334155" font-size="12" font-weight="700">● SO₃を水へ直接溶かすと発熱で霧(ミスト)化→濃硫酸に吸収</text>
+        </svg>
+      `;
+    },
+
+    // Clean 2-Column Flow: Solvay Process
+    flow_solvay(step, revealed, completed) {
+      const s0 = stepState(0, step, revealed, completed);
+      const s1 = stepState(1, step, revealed, completed);
+      const s2 = stepState(2, step, revealed, completed);
+      const s3 = stepState(3, step, revealed, completed);
+      return `
+        <svg viewBox="0 0 420 390" class="w-full h-auto" role="img" aria-label="アンモニアソーダ法（ソルベー法）のフロー図">
+          ${DEFS}
+          <text x="12" y="24" fill="#6d28d9" font-size="15.5" font-weight="800">アンモニアソーダ法（ソルベー法）</text>
+          ${nodeBox(12, 46, 125, 54, '飽和 NaCl(aq)', '食塩水', 'normal')}
+          <line x1="137" y1="73" x2="225" y2="73" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+          ${edgeLabel(181, 48, s0 === 'done' ? '①NH₃→②CO₂' : '吹込み順', s0)}
+          ${nodeBox(230, 46, 165, 54, 'NaHCO₃ ↓ (白)', '溶解度小で沈殿', s1, '#ffffff')}
+
+          <!-- Right column: Precipitate -> Product -->
+          <line x1="312" y1="100" x2="312" y2="146" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-emerald)"/>
+          ${edgeLabel(356, 123, '加熱分解', 'normal')}
+          ${nodeBox(230, 150, 165, 54, 'Na₂CO₃（製品）', '+ H₂O + CO₂↑', 'done')}
+
+          <!-- Left column: Filtrate NH4Cl + Ca(OH)2 -> CaCl2 + NH3 -->
+          <line x1="230" y1="86" x2="140" y2="152" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+          ${nodeBox(12, 150, 145, 54, 'ろ液：NH₄Cl', 'NH₃回収対象', 'normal')}
+          <line x1="84" y1="204" x2="84" y2="246" stroke="#d97706" stroke-width="2.4" marker-end="url(#arr-amber)"/>
+          ${nodeBox(12, 250, 165, 56, 'CaCO₃ → Ca(OH)₂', '石灰石を熱分解+水', s2)}
+          <line x1="177" y1="278" x2="225" y2="278" stroke="#d97706" stroke-width="2.4" marker-end="url(#arr-amber)"/>
+          ${nodeBox(230, 250, 165, 56, 'CaCl₂（副産物）', '+ 2NH₃↑ 回収', s3)}
+
+          <path d="M 395 278 L 410 278 L 410 34 L 181 34" fill="none" stroke="#6366f1" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#arr-blue)"/>
+          <text x="12" y="340" fill="#334155" font-size="12" font-weight="700">● NH₃・CO₂は循環再利用（総括：2NaCl+CaCO₃→Na₂CO₃+CaCl₂）</text>
+          <text x="12" y="362" fill="#334155" font-size="12" font-weight="700">● 先にNH₃で塩基性にしてからCO₂を溶かすのが鉄則</text>
+        </svg>
+      `;
+    },
+
+    flow_ion_exchange(step, revealed, completed) {
+      const s0 = stepState(0, step, revealed, completed);
+      const s1 = stepState(1, step, revealed, completed);
+      const s2 = stepState(2, step, revealed, completed);
+      return `
+        <svg viewBox="0 0 420 330" class="w-full h-auto" role="img" aria-label="イオン交換膜法の電解槽図">
+          ${DEFS}
+          <text x="10" y="22" fill="#0369a1" font-size="15.5" font-weight="800">イオン交換膜法（電解槽模式図）</text>
+          <line x1="85" y1="62" x2="85" y2="40" stroke="#475569" stroke-width="2.4"/>
+          <line x1="335" y1="62" x2="335" y2="40" stroke="#475569" stroke-width="2.4"/>
+          <line x1="85" y1="40" x2="180" y2="40" stroke="#475569" stroke-width="2.4"/>
+          <line x1="240" y1="40" x2="335" y2="40" stroke="#475569" stroke-width="2.4"/>
+          <rect x="180" y="27" width="60" height="26" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <text x="210" y="45" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="800">直流電源</text>
+          <text x="150" y="34" fill="#e11d48" font-size="13.5" font-weight="800">＋</text>
+          <text x="262" y="34" fill="#0284c7" font-size="13.5" font-weight="800">－</text>
+
+          <rect x="14" y="64" width="392" height="192" rx="10" fill="#ffffff" stroke="#475569" stroke-width="2.2"/>
+          <rect x="16" y="102" width="178" height="152" fill="#dbeafe" opacity="0.55"/>
+          <rect x="226" y="102" width="178" height="152" fill="#d1fae5" opacity="0.55"/>
+
+          <rect x="194" y="64" width="32" height="192" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2.2" stroke-dasharray="5,3"/>
+          <text x="210" y="135" text-anchor="middle" fill="#312e81" font-size="12" font-weight="800">${s1 === 'done' ? '陽ｲｵﾝ' : '？'}</text>
+          <text x="210" y="152" text-anchor="middle" fill="#312e81" font-size="12" font-weight="800">${s1 === 'done' ? '交換膜' : '膜'}</text>
+          <line x1="166" y1="180" x2="254" y2="180" stroke="#d97706" stroke-width="3" marker-end="url(#arr-amber)"/>
+          <text x="210" y="200" text-anchor="middle" fill="#92400e" font-size="13" font-weight="800">Na⁺ →</text>
+
+          <rect x="72" y="62" width="26" height="114" rx="4" fill="#334155" stroke="#0f172a"/>
+          <text x="85" y="90" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">C</text>
+          <circle cx="58" cy="115" r="4.5" fill="#84cc16"/><circle cx="62" cy="96" r="5.5" fill="#84cc16"/>
+          <text x="38" y="96" fill="#4d7c0f" font-size="13" font-weight="800">${s0 === 'done' ? 'Cl₂↑' : '？↑'}</text>
+          <text x="104" y="218" text-anchor="middle" fill="#be123c" font-size="12" font-weight="800">${s0 === 'done' ? '2Cl⁻→Cl₂+2e⁻' : '陽極反応：？'}</text>
+          <text x="104" y="238" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="700">入口:飽和NaCl</text>
+
+          <rect x="322" y="62" width="26" height="114" rx="4" fill="#64748b" stroke="#0f172a"/>
+          <text x="335" y="90" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">Fe</text>
+          <circle cx="360" cy="115" r="4.5" fill="#94a3b8"/><circle cx="356" cy="96" r="5.5" fill="#94a3b8"/>
+          <text x="378" y="96" fill="#0f172a" font-size="13" font-weight="800">${s2 === 'done' ? 'H₂↑' : '？↑'}</text>
+          <text x="315" y="218" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="800">${s2 === 'done' ? '2H₂O+2e⁻→H₂+2OH⁻' : '陰極反応：？'}</text>
+          <text x="315" y="238" text-anchor="middle" fill="#047857" font-size="12" font-weight="800">${s2 === 'done' ? '高純度 NaOH(aq)' : '生成物：？'}</text>
+
+          <text x="12" y="284" fill="#334155" font-size="12" font-weight="700">● Na⁺のみ通し OH⁻ の逆流(ClO⁻生成)を防止</text>
+          <text x="12" y="305" fill="#334155" font-size="12" font-weight="700">● 陽極＝炭素(C)、陰極＝安価な鉄(Fe)</text>
+        </svg>
+      `;
+    },
+
+    flow_blast_furnace(step, revealed, completed) {
+      const s0 = stepState(0, step, revealed, completed);
+      const s1 = stepState(1, step, revealed, completed);
+      const s2 = stepState(2, step, revealed, completed);
+      return `
+        <svg viewBox="0 0 420 350" class="w-full h-auto" role="img" aria-label="溶鉱炉（鉄の製錬）のフロー図">
+          ${DEFS}
+          <text x="12" y="24" fill="#c2410c" font-size="15.5" font-weight="800">溶鉱炉による鉄の製錬（段階還元）</text>
+          ${nodeBox(15, 44, 185, 52, 'Fe₂O₃・C・CaCO₃', '上部から原料投入', 'normal')}
+          <line x1="200" y1="70" x2="235" y2="70" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+          ${nodeBox(240, 44, 165, 52, 'Fe₃O₄ (約400℃)', 'COで第1還元', s0)}
+          <line x1="322" y1="96" x2="322" y2="132" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+          ${nodeBox(240, 136, 165, 54, 'FeO (約700℃)', '1000℃以上で銑鉄Fe', s1)}
+          ${nodeBox(15, 136, 195, 54, '還元剤 CO の生成', 'C+O₂→CO₂ / CO₂+C→2CO', 'normal')}
+          <line x1="322" y1="190" x2="322" y2="230" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-emerald)"/>
+          ${nodeBox(240, 234, 165, 54, '転炉 (O₂吹込み)', 'Cを減らし「鋼」へ', 'done')}
+          ${nodeBox(15, 234, 205, 54, 'スラグ除去 (CaSiO₃)', 'CaO + SiO₂ → CaSiO₃', s2)}
+          <text x="12" y="322" fill="#334155" font-size="12" font-weight="700">● 実際の還元主役は固体Cではなく気体のCO</text>
+        </svg>
+      `;
+    },
+
+    // Clean Vertical Top-to-Bottom Cascade: Cumene Process (with Benzene Rings!)
+    flow_cumene(step, revealed, completed) {
+      const s0 = stepState(0, step, revealed, completed);
+      const s1 = stepState(1, step, revealed, completed);
+      const s2 = stepState(2, step, revealed, completed);
+      return `
+        <svg viewBox="0 0 420 430" class="w-full h-auto" role="img" aria-label="クメン法の構造式フロー図">
+          ${DEFS}
+          <text x="12" y="24" fill="#6d28d9" font-size="15.5" font-weight="800">クメン法（ベンゼン環構造式フロー）</text>
+
+          <!-- Step 0: Benzene + Propene -->
+          <rect x="20" y="38" width="380" height="70" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/>
+          ${benzene(66, 73, 24, '#7c3aed')}
+          <text x="115" y="77" fill="#0f172a" font-size="14" font-weight="800">ベンゼン ＋ CH₃-CH=CH₂ (プロペン)</text>
+
+          <line x1="210" y1="108" x2="210" y2="146" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+          ${edgeLabel(292, 127, 'H⁺（酸触媒）', 'normal')}
+
+          <!-- Step 1: Cumene -->
+          ${s0 === 'done' ? `
+            <rect x="20" y="150" width="380" height="72" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>
+            ${benzene(66, 188, 22, '#059669')}
+            <line x1="66" y1="166" x2="66" y2="155" stroke="#0f172a" stroke-width="2"/>
+            <text x="108" y="176" fill="#047857" font-size="13" font-weight="800">-CH(CH₃)₂</text>
+            <text x="235" y="192" fill="#064e3b" font-size="15" font-weight="800">クメン (イソプロピルベンゼン)</text>
+          ` : nodeBox(20, 150, 380, 68, '生成物①', '', s0)}
+
+          <line x1="210" y1="222" x2="210" y2="260" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+          ${edgeLabel(292, 241, '+ O₂（空気酸化）', 'normal')}
+
+          <!-- Step 2: Cumene Hydroperoxide -->
+          ${s1 === 'done' ? `
+            <rect x="20" y="264" width="380" height="72" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>
+            ${benzene(66, 302, 22, '#059669')}
+            <line x1="66" y1="280" x2="66" y2="269" stroke="#0f172a" stroke-width="2"/>
+            <text x="108" y="290" fill="#b45309" font-size="12.5" font-weight="800">-C(CH₃)₂-O-O-H</text>
+            <text x="255" y="306" fill="#064e3b" font-size="14.5" font-weight="800">クメンヒドロペルオキシド</text>
+          ` : nodeBox(20, 264, 380, 68, '中間体②（過酸化物）', '', s1)}
+
+          <line x1="210" y1="336" x2="210" y2="374" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-emerald)"/>
+          ${edgeLabel(292, 355, '希H₂SO₄（酸分解）', 'normal')}
+
+          <!-- Step 3: Phenol + Acetone -->
+          ${s2 === 'done' ? `
+            <rect x="20" y="378" width="205" height="46" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>
+            ${benzene(48, 401, 16, '#059669')}
+            <text x="135" y="406" text-anchor="middle" fill="#064e3b" font-size="13.5" font-weight="800">-OH（フェノール）</text>
+            <rect x="235" y="378" width="165" height="46" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="317" y="406" text-anchor="middle" fill="#92400e" font-size="13.5" font-weight="800">＋ アセトン</text>
+          ` : nodeBox(20, 378, 380, 46, '最終生成物 2種', '', s2)}
+        </svg>
+      `;
+    },
+
+    // Clean 2-Column Tree: Left = Precipitate (↓), Right = Filtrate continuing down
+    flow_metal_sep(step, revealed, completed) {
+      const s0 = stepState(0, step, revealed, completed);
+      const s1 = stepState(1, step, revealed, completed);
+      const s2 = stepState(2, step, revealed, completed);
+      const s3 = stepState(3, step, revealed, completed);
+      return `
+        <svg viewBox="0 0 420 420" class="w-full h-auto" role="img" aria-label="金属イオン系統分離フロー図">
+          ${DEFS}
+          <text x="12" y="22" fill="#047857" font-size="15.5" font-weight="800">金属イオンの系統分離（左＝沈殿 / 右＝ろ液）</text>
+
+          ${nodeBox(190, 38, 215, 48, '混合水溶液', 'Ag⁺, Cu²⁺, Fe³⁺, Al³⁺, Zn²⁺', 'normal')}
+          <!-- Step 1: +HCl -->
+          <line x1="297" y1="86" x2="297" y2="128" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+          <line x1="297" y1="106" x2="180" y2="106" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+          ${edgeLabel(297, 106, '① + HCl(aq)', 'normal')}
+          ${nodeBox(12, 82, 162, 48, 'AgCl ↓ (白)', '過剰NH₃水に溶解', s0, '#ffffff')}
+
+          <!-- Step 2: 酸性+H2S -->
+          ${nodeBox(190, 132, 215, 46, 'ろ液①', 'Cu²⁺, Fe³⁺, Al³⁺, Zn²⁺', 'normal')}
+          <line x1="297" y1="178" x2="297" y2="220" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+          <line x1="297" y1="198" x2="180" y2="198" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+          ${edgeLabel(297, 198, '② 酸性 + H₂S', 'normal')}
+          ${nodeBox(12, 174, 162, 48, 'CuS ↓ (黒)', '酸に不溶', s1, '#1e293b')}
+
+          <!-- Step 3: 煮沸+HNO3+過剰NH3 -->
+          ${nodeBox(190, 224, 215, 46, 'ろ液②', 'Fe³⁺, Al³⁺, Zn²⁺', 'normal')}
+          <line x1="297" y1="270" x2="297" y2="314" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-emerald)"/>
+          <line x1="297" y1="292" x2="180" y2="292" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+          ${edgeLabel(297, 292, '③ 煮沸+HNO₃+過剰NH₃', 'normal')}
+          ${nodeBox(12, 266, 162, 52, 'Fe(OH)₃↓ / Al(OH)₃↓', '赤褐↓ / 白↓(過剰NaOH可溶)', s2, '#9a3412')}
+
+          ${nodeBox(190, 318, 215, 52, '[Zn(NH₃)₄]²⁺ (ろ液③)', '+H₂S → ZnS↓(白)', s3, '#ffffff')}
+          <text x="12" y="398" fill="#334155" font-size="12" font-weight="700">● 煮沸(H₂S追出)＋HNO₃(Fe²⁺→Fe³⁺酸化)の後に過剰NH₃水</text>
+        </svg>
+      `;
+    },
+
+    // Clean 2-Column Tree: Left = Ether Layer (↓), Right = Extracted Aqueous Layer (→)
+    flow_aromatic_sep(step, revealed, completed) {
+      const s0 = stepState(0, step, revealed, completed);
+      const s1 = stepState(1, step, revealed, completed);
+      const s2 = stepState(2, step, revealed, completed);
+      return `
+        <svg viewBox="0 0 420 420" class="w-full h-auto" role="img" aria-label="芳香族の分液分離フロー図">
+          ${DEFS}
+          <text x="12" y="22" fill="#6d28d9" font-size="15.5" font-weight="800">芳香族4種の分液分離（左＝エーテル層 / 右＝水層）</text>
+
+          ${nodeBox(12, 38, 175, 48, '4種混合エーテル層', 'アニリン/安息香酸/ﾌｪﾉｰﾙ/ﾆﾄﾛ', 'normal')}
+          <!-- Step 1: +HCl -->
+          <line x1="100" y1="86" x2="100" y2="128" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+          <line x1="100" y1="106" x2="215" y2="106" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-emerald)"/>
+          ${edgeLabel(100, 106, '① + HCl(aq)', 'normal')}
+          ${s0 === 'done' ? `
+            <rect x="220" y="80" width="188" height="54" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>
+            ${benzene(246, 107, 16, '#059669')}
+            <text x="334" y="102" text-anchor="middle" fill="#064e3b" font-size="12.5" font-weight="800">-NH₃⁺Cl⁻ (水層①)</text>
+            <text x="334" y="122" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="700">アニリン塩酸塩</text>
+          ` : nodeBox(220, 80, 188, 52, '水層①', '', s0)}
+
+          <!-- Step 2: +NaHCO3 -->
+          ${nodeBox(12, 132, 175, 46, 'エーテル層①', '安息香酸・ﾌｪﾉｰﾙ・ﾆﾄﾛ', 'normal')}
+          <line x1="100" y1="178" x2="100" y2="220" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+          <line x1="100" y1="198" x2="215" y2="198" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-emerald)"/>
+          ${edgeLabel(100, 198, '② + NaHCO₃(aq)', 'normal')}
+          ${s1 === 'done' ? `
+            <rect x="220" y="172" width="188" height="54" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>
+            ${benzene(246, 199, 16, '#059669')}
+            <text x="334" y="194" text-anchor="middle" fill="#064e3b" font-size="12.5" font-weight="800">-COO⁻Na⁺ (水層②)</text>
+            <text x="334" y="214" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="700">安息香酸Na</text>
+          ` : nodeBox(220, 172, 188, 52, '水層②', '', s1)}
+
+          <!-- Step 3: +NaOH -->
+          ${nodeBox(12, 224, 175, 46, 'エーテル層②', 'フェノール・ニトロベンゼン', 'normal')}
+          <line x1="100" y1="270" x2="100" y2="314" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+          <line x1="100" y1="292" x2="215" y2="292" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-emerald)"/>
+          ${edgeLabel(100, 292, '③ + NaOH(aq)', 'normal')}
+          ${s2 === 'done' ? `
+            <rect x="220" y="266" width="188" height="54" rx="9" fill="#d1fae5" stroke="#059669" stroke-width="2.2"/>
+            ${benzene(246, 293, 16, '#059669')}
+            <text x="334" y="288" text-anchor="middle" fill="#064e3b" font-size="12.5" font-weight="800">-O⁻Na⁺ (水層③)</text>
+            <text x="334" y="308" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="700">フェノキシド</text>
+          ` : nodeBox(220, 266, 188, 52, '水層③', '', s2)}
+
+          <rect x="12" y="318" width="175" height="52" rx="9" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          ${benzene(38, 344, 15, '#475569')}
+          <text x="116" y="339" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">-NO₂ (残エーテル)</text>
+          <text x="116" y="358" text-anchor="middle" fill="#475569" font-size="11" font-weight="700">ニトロベンゼン(中性)</text>
+
+          <text x="12" y="396" fill="#334155" font-size="12" font-weight="700">● 酸の強さ：HCl ＞ カルボン酸 ＞ 炭酸 ＞ フェノール</text>
+        </svg>
+      `;
+    }
+  };
+
+  const CONCEPT_RENDERERS = {
+    diag_periodic_trends(masked) {
+      return `
+        <svg viewBox="0 0 420 275" class="w-full h-auto" role="img" aria-label="周期表と周期的性質のまとめ図">
+          ${DEFS}
+          <text x="10" y="22" fill="#0369a1" font-size="15.5" font-weight="800">周期表と周期的性質のトレンド</text>
+          <rect x="16" y="42" width="44" height="32" rx="4" fill="#dbeafe" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="38" y="63" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="800">H</text>
+          <rect x="356" y="42" width="44" height="32" rx="4" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5"/>
+          <text x="378" y="63" text-anchor="middle" fill="#5b21b6" font-size="12.5" font-weight="800">He</text>
+
+          <rect x="16" y="78" width="44" height="32" rx="4" fill="#fee2e2" stroke="#e11d48" stroke-width="1.5"/>
+          <text x="38" y="99" text-anchor="middle" fill="#9f1239" font-size="12" font-weight="800">Li</text>
+          <rect x="64" y="78" width="44" height="32" rx="4" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+          <text x="86" y="99" text-anchor="middle" fill="#9a3412" font-size="12" font-weight="800">Be</text>
+          <rect x="160" y="78" width="44" height="32" rx="4" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+          <text x="182" y="99" text-anchor="middle" fill="#713f12" font-size="12" font-weight="800">C</text>
+          <rect x="208" y="78" width="44" height="32" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+          <text x="230" y="99" text-anchor="middle" fill="#14532d" font-size="12" font-weight="800">N</text>
+          <rect x="256" y="78" width="44" height="32" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+          <text x="278" y="99" text-anchor="middle" fill="#14532d" font-size="12" font-weight="800">O</text>
+          <rect x="304" y="78" width="48" height="32" rx="4" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+          <text x="328" y="99" text-anchor="middle" fill="#713f12" font-size="12.5" font-weight="800">F</text>
+          <rect x="356" y="78" width="44" height="32" rx="4" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5"/>
+          <text x="378" y="99" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="800">Ne</text>
+
+          <rect x="16" y="114" width="44" height="32" rx="4" fill="#fee2e2" stroke="#e11d48" stroke-width="1.5"/>
+          <text x="38" y="135" text-anchor="middle" fill="#9f1239" font-size="12" font-weight="800">Na</text>
+          <rect x="64" y="114" width="44" height="32" rx="4" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+          <text x="86" y="135" text-anchor="middle" fill="#9a3412" font-size="12" font-weight="800">Mg</text>
+          <rect x="112" y="114" width="44" height="32" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="134" y="135" text-anchor="middle" fill="#0369a1" font-size="12" font-weight="800">Al</text>
+          <rect x="160" y="114" width="44" height="32" rx="4" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+          <text x="182" y="135" text-anchor="middle" fill="#713f12" font-size="12" font-weight="800">Si</text>
+          <rect x="208" y="114" width="44" height="32" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+          <text x="230" y="135" text-anchor="middle" fill="#14532d" font-size="12" font-weight="800">P</text>
+          <rect x="256" y="114" width="44" height="32" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+          <text x="278" y="135" text-anchor="middle" fill="#14532d" font-size="12" font-weight="800">S</text>
+          <rect x="304" y="114" width="48" height="32" rx="4" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/>
+          <text x="328" y="135" text-anchor="middle" fill="#713f12" font-size="12" font-weight="800">Cl</text>
+          <rect x="356" y="114" width="44" height="32" rx="4" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5"/>
+          <text x="378" y="135" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="800">Ar</text>
+
+          <line x1="70" y1="168" x2="345" y2="168" stroke="#e11d48" stroke-width="2.6" marker-end="url(#arr-rose)"/>
+          <text x="208" y="186" text-anchor="middle" fill="#be123c" font-size="12.5" font-weight="800">
+            ${masked ? '？(右へ行くほど増大する量)' : '電気陰性度(F最大)・第1イオン化エネルギー(18族最大) 増大 →'}
+          </text>
+
+          <line x1="345" y1="205" x2="70" y2="205" stroke="#0284c7" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+          <text x="208" y="224" text-anchor="middle" fill="#0369a1" font-size="12.5" font-weight="800">
+            ${masked ? '？(左下へ行くほど増大する量)' : '← 原子半径・金属性・陽イオンへのなりやすさ 増大 (左下大)'}
+          </text>
+
+          <text x="14" y="254" fill="#334155" font-size="12" font-weight="700">● 18族(貴ガス)は電子親和力・電気陰性度を考えないのが基本</text>
+        </svg>
+      `;
+    },
+
+    diag_flame_colors(masked) {
+      const items = [
+        { sym: 'Li', color: '#ef4444', label: '赤色', text: '#991b1b' },
+        { sym: 'Na', color: '#facc15', label: '黄色', text: '#854d0e' },
+        { sym: 'K', color: '#a855f7', label: '赤紫色', text: '#6b21a8' },
+        { sym: 'Cu', color: '#10b981', label: '青緑色', text: '#065f46' },
+        { sym: 'Ca', color: '#f97316', label: '橙赤色', text: '#9a3412' },
+        { sym: 'Sr', color: '#dc2626', label: '紅色', text: '#7f1d1d' },
+        { sym: 'Ba', color: '#84cc16', label: '黄緑色', text: '#3f6212' }
+      ];
+      const cards = items.map((it, i) => {
+        const col = i % 4;
+        const row = Math.floor(i / 4);
+        const x = 12 + col * 100;
+        const y = 40 + row * 94;
+        return `
+          <rect x="${x}" y="${y}" width="92" height="82" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+          <path d="M ${x + 46} ${y + 12} C ${x + 58} ${y + 26}, ${x + 56} ${y + 42}, ${x + 46} ${y + 44} C ${x + 36} ${y + 42}, ${x + 34} ${y + 26}, ${x + 46} ${y + 12} Z" fill="${masked ? '#cbd5e1' : it.color}" stroke="#334155" stroke-width="1.2"/>
+          <text x="${x + 46}" y="${y + 60}" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">${it.sym}</text>
+          <text x="${x + 46}" y="${y + 75}" text-anchor="middle" fill="${masked ? '#64748b' : it.text}" font-size="12" font-weight="800">${masked ? '？色' : it.label}</text>
+        `;
+      }).join('');
+      return `
+        <svg viewBox="0 0 420 265" class="w-full h-auto" role="img" aria-label="炎色反応の色見本">
+          <text x="10" y="24" fill="#c2410c" font-size="15.5" font-weight="800">炎色反応 7元素の色見本</text>
+          ${cards}
+          <text x="14" y="246" fill="#334155" font-size="12" font-weight="700">● ゴロ：リアカー(Li赤)なき(Na黄)K(紫)村、動力(Cu緑)借りる(Ca橙)と…</text>
+        </svg>
+      `;
+    },
+
+    diag_lead_battery(masked) {
+      return `
+        <svg viewBox="0 0 420 285" class="w-full h-auto" role="img" aria-label="鉛蓄電池の模式図">
+          ${DEFS}
+          <text x="10" y="22" fill="#b45309" font-size="15.5" font-weight="800">鉛蓄電池（放電時の電極とイオン）</text>
+          <line x1="100" y1="78" x2="100" y2="48" stroke="#475569" stroke-width="2.4"/>
+          <line x1="320" y1="78" x2="320" y2="48" stroke="#475569" stroke-width="2.4"/>
+          <line x1="100" y1="48" x2="182" y2="48" stroke="#475569" stroke-width="2.4"/>
+          <line x1="238" y1="48" x2="320" y2="48" stroke="#475569" stroke-width="2.4"/>
+          <circle cx="210" cy="48" r="15" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <text x="210" y="53" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="800">電球</text>
+          <path d="M 122 38 L 166 38" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-blue)"/>
+          <text x="144" y="31" text-anchor="middle" fill="#0369a1" font-size="12.5" font-weight="800">${masked ? 'e⁻？' : 'e⁻ →'}</text>
+
+          <rect x="20" y="85" width="380" height="145" rx="10" fill="#ffffff" stroke="#475569" stroke-width="2.2"/>
+          <rect x="22" y="115" width="376" height="113" fill="#dbeafe" opacity="0.55"/>
+          <text x="210" y="136" text-anchor="middle" fill="#0369a1" font-size="13" font-weight="800">電解液：希硫酸 H₂SO₄(aq)</text>
+
+          <rect x="82" y="75" width="36" height="125" rx="4" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
+          <text x="100" y="102" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">Pb</text>
+          <text x="100" y="218" text-anchor="middle" fill="#0369a1" font-size="12.5" font-weight="800">負極(－)</text>
+
+          <rect x="302" y="75" width="36" height="125" rx="4" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+          <text x="320" y="102" text-anchor="middle" fill="#fef3c7" font-size="12.5" font-weight="800">PbO₂</text>
+          <text x="320" y="218" text-anchor="middle" fill="#be123c" font-size="12.5" font-weight="800">正極(＋)</text>
+
+          <line x1="186" y1="168" x2="128" y2="168" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-rose)"/>
+          <line x1="234" y1="168" x2="292" y2="168" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arr-rose)"/>
+          <text x="210" y="172" text-anchor="middle" fill="#be123c" font-size="12.5" font-weight="800">SO₄²⁻</text>
+
+          <text x="210" y="254" text-anchor="middle" fill="#064e3b" font-size="12.5" font-weight="800">
+            ${masked ? '？(放電時の両極の生成物と質量変化)' : '両極とも PbSO₄(白色) で覆われ、両極とも質量増加！'}
+          </text>
+          <text x="210" y="274" text-anchor="middle" fill="#334155" font-size="12" font-weight="700">
+            ${masked ? '' : 'H₂SO₄が消費され H₂O が生じるため、希硫酸の濃度は減少'}
+          </text>
+        </svg>
+      `;
+    },
+
+    diag_daniell(masked) {
+      return `
+        <svg viewBox="0 0 420 275" class="w-full h-auto" role="img" aria-label="ダニエル電池の模式図">
+          ${DEFS}
+          <text x="10" y="22" fill="#0369a1" font-size="15.5" font-weight="800">ダニエル電池（(-)Zn|ZnSO₄||CuSO₄|Cu(+)）</text>
+          <line x1="88" y1="75" x2="88" y2="48" stroke="#475569" stroke-width="2.2"/>
+          <line x1="332" y1="75" x2="332" y2="48" stroke="#475569" stroke-width="2.2"/>
+          <line x1="88" y1="48" x2="332" y2="48" stroke="#475569" stroke-width="2.2"/>
+          <path d="M 145 38 L 275 38" stroke="#0284c7" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+          <text x="210" y="31" text-anchor="middle" fill="#0369a1" font-size="12.5" font-weight="800">${masked ? '？(電子の向き)' : 'e⁻ (電子) の流れ：Zn → Cu'}</text>
+
+          <rect x="16" y="82" width="388" height="142" rx="10" fill="#ffffff" stroke="#475569" stroke-width="2.2"/>
+          <rect x="18" y="110" width="190" height="112" fill="#f1f5f9" opacity="0.8"/>
+          <rect x="212" y="110" width="190" height="112" fill="#dbeafe" opacity="0.7"/>
+          <line x1="210" y1="82" x2="210" y2="224" stroke="#d97706" stroke-width="3.5" stroke-dasharray="6,4"/>
+          <text x="210" y="216" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="800">素焼き板</text>
+
+          <rect x="72" y="72" width="32" height="115" rx="4" fill="#94a3b8" stroke="#0f172a"/>
+          <text x="88" y="100" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="800">Zn</text>
+          <text x="112" y="145" fill="#0f172a" font-size="12" font-weight="800">${masked ? '？' : 'Zn→Zn²⁺+2e⁻'}</text>
+          <text x="88" y="206" text-anchor="middle" fill="#334155" font-size="12" font-weight="700">ZnSO₄(aq)</text>
+
+          <rect x="316" y="72" width="32" height="115" rx="4" fill="#d97706" stroke="#78350f"/>
+          <text x="332" y="100" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="800">Cu</text>
+          <text x="262" y="145" fill="#0369a1" font-size="12" font-weight="800">${masked ? '？' : 'Cu²⁺+2e⁻→Cu'}</text>
+          <text x="332" y="206" text-anchor="middle" fill="#0369a1" font-size="12" font-weight="700">CuSO₄(aq)</text>
+
+          <line x1="265" y1="178" x2="155" y2="178" stroke="#e11d48" stroke-width="2.4" marker-end="url(#arr-rose)"/>
+          <text x="210" y="170" text-anchor="middle" fill="#be123c" font-size="12" font-weight="800">${masked ? '？(陰イオン移動)' : 'SO₄²⁻ は負極側へ'}</text>
+          <text x="210" y="254" text-anchor="middle" fill="#334155" font-size="12.5" font-weight="700">${masked ? '' : '負極Znは質量減、正極Cuは質量増'}</text>
+        </svg>
+      `;
+    },
+
+    diag_liebig(masked) {
+      return `
+        <svg viewBox="0 0 420 245" class="w-full h-auto" role="img" aria-label="蒸留装置とリービッヒ冷却器">
+          ${DEFS}
+          <text x="10" y="22" fill="#0369a1" font-size="15.5" font-weight="800">蒸留装置・リービッヒ冷却器</text>
+          <circle cx="80" cy="155" r="36" fill="#f8fafc" stroke="#475569" stroke-width="2.2"/>
+          <rect x="67" y="75" width="26" height="48" fill="#f8fafc" stroke="#475569" stroke-width="2.2"/>
+          <line x1="80" y1="42" x2="80" y2="115" stroke="#e11d48" stroke-width="3"/>
+          <circle cx="80" cy="95" r="5.5" fill="#e11d48"/>
+          <text x="10" y="66" fill="#be123c" font-size="12" font-weight="800">${masked ? '？(位置)' : '球部は枝口高さ'}</text>
+          <path d="M 93 95 L 175 120" stroke="#475569" stroke-width="6" fill="none"/>
+          <rect x="175" y="106" width="155" height="38" rx="6" transform="rotate(14 175 106)" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+          <line x1="170" y1="120" x2="340" y2="165" stroke="#475569" stroke-width="3"/>
+          <line x1="305" y1="205" x2="305" y2="168" stroke="#0284c7" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+          <text x="315" y="205" fill="#0369a1" font-size="12.5" font-weight="800">${masked ? '？(入口)' : '冷却水 IN(下)'}</text>
+          <line x1="200" y1="102" x2="200" y2="62" stroke="#0284c7" stroke-width="2.6" marker-end="url(#arr-blue)"/>
+          <text x="208" y="74" fill="#0369a1" font-size="12.5" font-weight="800">${masked ? '？(出口)' : '冷却水 OUT(上)'}</text>
+          <circle cx="80" cy="176" r="4.5" fill="#d97706"/>
+          <text x="120" y="182" fill="#92400e" font-size="12" font-weight="800">${masked ? '？' : '沸騰石(突沸防止)'}</text>
+        </svg>
+      `;
+    },
+
+    diag_gas_collect(masked) {
+      return `
+        <svg viewBox="0 0 420 220" class="w-full h-auto" role="img" aria-label="気体の捕集法3種">
+          <text x="10" y="22" fill="#047857" font-size="15.5" font-weight="800">気体の3つの捕集法</text>
+          <rect x="10" y="38" width="128" height="165" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+          <text x="74" y="60" text-anchor="middle" fill="#0369a1" font-size="13.5" font-weight="800">水上置換</text>
+          <rect x="22" y="115" width="104" height="45" fill="#bfdbfe"/>
+          <rect x="54" y="74" width="40" height="58" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+          <text x="74" y="178" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">${masked ? '？' : '水に難溶'}</text>
+          <text x="74" y="194" text-anchor="middle" fill="#475569" font-size="11">${masked ? '' : 'H₂,O₂,N₂,CO,NO'}</text>
+
+          <rect x="146" y="38" width="128" height="165" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+          <text x="210" y="60" text-anchor="middle" fill="#6d28d9" font-size="13.5" font-weight="800">上方置換</text>
+          <rect x="190" y="74" width="40" height="58" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+          <text x="210" y="178" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">${masked ? '？' : '空気より軽(M<29)'}</text>
+          <text x="210" y="194" text-anchor="middle" fill="#475569" font-size="11">${masked ? '' : 'NH₃ (M=17)'}</text>
+
+          <rect x="282" y="38" width="128" height="165" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+          <text x="346" y="60" text-anchor="middle" fill="#b45309" font-size="13.5" font-weight="800">下方置換</text>
+          <rect x="326" y="74" width="40" height="58" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+          <text x="346" y="178" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">${masked ? '？' : '空気より重(M>29)'}</text>
+          <text x="346" y="194" text-anchor="middle" fill="#475569" font-size="11">${masked ? '' : 'Cl₂,HCl,SO₂,NO₂'}</text>
+        </svg>
+      `;
+    },
+
+    diag_separatory(masked) {
+      return `
+        <svg viewBox="0 0 420 225" class="w-full h-auto" role="img" aria-label="分液漏斗の二層分離">
+          <text x="10" y="22" fill="#6d28d9" font-size="15.5" font-weight="800">分液漏斗による抽出（二層分離）</text>
+          <path d="M 55 45 L 135 45 L 115 145 L 95 185 L 75 145 Z" fill="#ffffff" stroke="#475569" stroke-width="2.2"/>
+          <rect x="65" y="62" width="60" height="36" fill="#e9d5ff"/>
+          <rect x="72" y="98" width="46" height="44" fill="#bae6fd"/>
+          <line x1="145" y1="80" x2="180" y2="80" stroke="#7c3aed" stroke-width="2"/>
+          <text x="186" y="84" fill="#5b21b6" font-size="12.5" font-weight="800">${masked ? '？(上層)' : '上層：エーテル層 (d≈0.71)'}</text>
+          <line x1="145" y1="120" x2="180" y2="120" stroke="#0284c7" stroke-width="2"/>
+          <text x="186" y="124" fill="#0369a1" font-size="12.5" font-weight="800">${masked ? '？(下層)' : '下層：水層 (d≈1.0)'}</text>
+          <text x="186" y="158" fill="#334155" font-size="12" font-weight="700">● 下層は下のコックから抜く</text>
+          <text x="186" y="178" fill="#334155" font-size="12" font-weight="700">● 上層は上の口から注ぎ出す</text>
+        </svg>
+      `;
+    },
+
+    diag_benzene_o_m_p(masked) {
+      return `
+        <svg viewBox="0 0 420 220" class="w-full h-auto" role="img" aria-label="ベンゼン環の配向性">
+          <text x="10" y="22" fill="#6d28d9" font-size="15.5" font-weight="800">ベンゼン環の置換反応（配向性）</text>
+          ${benzene(100, 115, 34, '#7c3aed')}
+          <line x1="100" y1="81" x2="100" y2="58" stroke="#0f172a" stroke-width="2.2"/>
+          <text x="100" y="52" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">-OH / -NH₂ / -CH₃</text>
+          <text x="145" y="100" fill="#047857" font-size="12.5" font-weight="800">o-</text>
+          <text x="100" y="168" text-anchor="middle" fill="#047857" font-size="12.5" font-weight="800">p-</text>
+          <text x="100" y="195" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="800">${masked ? '？' : 'オルト・パラ配向性'}</text>
+
+          ${benzene(315, 115, 34, '#0284c7')}
+          <line x1="315" y1="81" x2="315" y2="58" stroke="#0f172a" stroke-width="2.2"/>
+          <text x="315" y="52" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">-NO₂ / -COOH</text>
+          <text x="360" y="138" fill="#b45309" font-size="12.5" font-weight="800">m-</text>
+          <text x="315" y="195" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="800">${masked ? '？' : 'メタ配向性'}</text>
+        </svg>
+      `;
+    },
+
+    diag_salicylic(masked) {
+      return `
+        <svg viewBox="0 0 420 265" class="w-full h-auto" role="img" aria-label="サリチル酸誘導体の構造式">
+          ${DEFS}
+          <text x="10" y="22" fill="#6d28d9" font-size="15.5" font-weight="800">サリチル酸誘導体の構造式</text>
+          ${benzene(60, 138, 28, '#475569')}
+          <line x1="60" y1="110" x2="60" y2="90" stroke="#0f172a" stroke-width="2.2"/>
+          <text x="60" y="84" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="800">-COOH</text>
+          <line x1="84" y1="124" x2="104" y2="114" stroke="#0f172a" stroke-width="2.2"/>
+          <text x="116" y="116" fill="#be123c" font-size="12.5" font-weight="800">-OH</text>
+          <text x="60" y="188" text-anchor="middle" fill="#334155" font-size="12.5" font-weight="800">サリチル酸</text>
+
+          <line x1="145" y1="110" x2="205" y2="82" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+          <text x="168" y="76" text-anchor="middle" fill="#0369a1" font-size="11.5" font-weight="800">+無水酢酸</text>
+          <rect x="210" y="42" width="200" height="92" rx="9" fill="#eff6ff" stroke="#0284c7" stroke-width="2"/>
+          ${benzene(242, 95, 20, '#0284c7')}
+          <text x="334" y="68" text-anchor="middle" fill="#0369a1" font-size="12.5" font-weight="800">${masked ? '？' : 'アセチルサリチル酸'}</text>
+          <text x="334" y="90" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">${masked ? '' : '-COOH残 (NaHCO₃○)'}</text>
+          <text x="334" y="112" text-anchor="middle" fill="#475569" font-size="11.5">${masked ? '' : '-OCOCH₃ (FeCl₃×)'}</text>
+
+          <line x1="145" y1="158" x2="205" y2="188" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-emerald)"/>
+          <text x="168" y="196" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="800">+CH₃OH</text>
+          <rect x="210" y="152" width="200" height="92" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+          ${benzene(242, 205, 20, '#059669')}
+          <text x="334" y="178" text-anchor="middle" fill="#047857" font-size="12.5" font-weight="800">${masked ? '？' : 'サリチル酸メチル'}</text>
+          <text x="334" y="200" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">${masked ? '' : '-OH残 (FeCl₃ 呈色○)'}</text>
+          <text x="334" y="222" text-anchor="middle" fill="#475569" font-size="11.5">${masked ? '' : '-COOCH₃ (NaHCO₃×)'}</text>
+        </svg>
+      `;
+    }
+  };
+
+  return {
+    renderFlowSVG(flowId, stepIdx, revealed, completed) {
+      const fn = FLOW_RENDERERS[flowId];
+      return fn ? fn(stepIdx, !!revealed, completed || []) : '';
+    },
+    renderConceptSVG(diagramId, masked) {
+      const fn = CONCEPT_RENDERERS[diagramId];
+      return fn ? fn(!!masked) : '';
+    },
+    hasFlow(flowId) { return !!FLOW_RENDERERS[flowId]; },
+    hasConcept(diagramId) { return !!CONCEPT_RENDERERS[diagramId]; }
+  };
+})();
+
+</script>
+  <script>
+// ChemMaster v3 - 理論化学（知識・定性のみ / 計算問題ゼロ）
+window.CHEM_QUESTIONS = window.CHEM_QUESTIONS || [];
+window.CHEM_QUESTIONS.push(
+  // ===== t_crystal =====
+  {
+    id: 'th_crys_1', domain: 'theory', theme: 't_crystal', level: 1, type: 'flashcard',
+    prompt: '面心立方格子の配位数（1つの原子に接する最近接原子数）は12である。',
+    oxAnswer: true,
+    flipFront: '面心立方格子の配位数と代表金属',
+    flipBack: '配位数：12（代表：Cu, Ag, Au, Al）',
+    core: '○：面心立方格子と六方最密構造は配位数12（最密充填）、体心立方格子は配位数8。',
+    detail: '体心立方格子(Na, K, Feなど)は配位数8・充填率68%。面心立方格子と六方最密構造(Mg, Zn)は配位数12・充填率74%で等しい。'
+  },
+  {
+    id: 'th_crys_2', domain: 'theory', theme: 't_crystal', level: 2, type: 'choice4',
+    prompt: '塩化ナトリウム(NaCl)型結晶において、1つのNa⁺のすぐ周りに接しているCl⁻の数（配位数）と、同種イオン間の特徴の組合せとして正しいものはどれか。',
+    choices: [
+      { text: '配位数 6 ／ 同じ面内でCl⁻同士は互いに接していない', ok: true, why: '○：NaCl型は上下・左右・前後の6配位。陽イオンと陰イオンが接し、同種イオン同士は離れているのが安定。' },
+      { text: '配位数 8 ／ 同じ面内でCl⁻同士が接している', ok: false, why: '×：配位数8は塩化セシウム(CsCl)型結晶の特徴。' },
+      { text: '配位数 4 ／ 共有結合性で方向性がある', ok: false, why: '×：配位数4は閃亜鉛鉱(ZnS)型やダイヤモンド型の特徴。' },
+      { text: '配位数 12 ／ 最密充填構造をとる', ok: false, why: '×：配位数12は金属結晶の面心立方格子・六方最密構造。' }
+    ],
+    core: 'NaCl型は配位数6（上下左右前後）。CsCl型は配位数8、ZnS型は配位数4。'
+  },
+  {
+    id: 'th_crys_3', domain: 'theory', theme: 't_crystal', level: 2, type: 'flashcard',
+    prompt: '氷が水よりも密度が小さい（水に浮く）のは、水素結合により正四面体構造の隙間が多い結晶をつくるためである。',
+    oxAnswer: true,
+    flipFront: '氷の密度が液体の水より小さい理由',
+    flipBack: '1つの水分子が4つの水素結合を作り、隙間の多い正四面体構造をとるため。',
+    core: '○：水分子は最大4本の水素結合でスカスカの立体構造をとるため、融解して水素結合が一部切れると隙間が埋まり密度が増す（4℃で最大）。',
+    detail: '分子結晶の多くは固体の方が液体より密度が大きいが、水は水素結合の方向性ゆえに例外となる。'
+  },
+  {
+    id: 'th_crys_4', domain: 'theory', theme: 't_crystal', level: 3, type: 'multi',
+    prompt: '結晶の種類と性質の組合せとして正しいものをすべて選べ。',
+    choices: [
+      { text: '共有結合結晶（SiO₂, SiC）は融点が非常に高く、電気をほとんど通さない', ok: true, why: '○：すべての原子が共有結合で網目状に結びつくため高融点（黒鉛のみ例外で電気伝導性あり）。' },
+      { text: 'イオン結晶は硬いが、外力を加えると同種イオンが反発してへき開しやすい', ok: true, why: '○：1層ずれると＋同士・－同士が向かい合い反発して割れる（もろい）。' },
+      { text: '分子結晶（I₂, ナフタレン）は分子間力で結合しており、昇華性をもつものが多い', ok: true, why: '○：弱い分子間力（ファンデルワールス力）なので低融点で昇華しやすい。' },
+      { text: '金属結晶は展性・延性をもち、温度が上がるほど電気伝導性が高くなる', ok: false, why: '×：金属は温度が上がると陽イオンの熱振動が激しくなり自由電子の移動が妨げられ、電気伝導性は低下する。' },
+      { text: '黒鉛は共有結合結晶であるため、どの方向にも電気を通さない', ok: false, why: '×：黒鉛は層内の余った価電子が移動できるため、層に平行な方向には電気をよく通す。' }
+    ],
+    core: '金属の温度上昇＝電気伝導性「低下」、黒鉛＝共有結合結晶だが層方向に電気伝導性「あり」が頻出ひっかけ。'
+  },
+
+  // ===== t_state_colloid =====
+  {
+    id: 'th_col_1', domain: 'theory', theme: 't_state_colloid', level: 1, type: 'choice4',
+    prompt: '水酸化鉄(III) Fe(OH)₃ コロイド（正に帯電した疎水コロイド）を最も効果的に沈殿（凝析）させる電解質はどれか。',
+    choices: [
+      { text: 'Na₃PO₄（リン酸ナトリウム）', ok: true, why: '○：正コロイドの凝析には「価数の大きい陰イオン」ほど有効。PO₄³⁻(3価)が最も少ない量で凝析させる。' },
+      { text: 'AlCl₃（塩化アルミニウム）', ok: false, why: '×：Al³⁺は3価の陽イオンだが、Fe(OH)₃は正コロイドなので凝析を支配するのは陰イオン(Cl⁻は1価)。' },
+      { text: 'Na₂SO₄（硫酸ナトリウム）', ok: false, why: '×：SO₄²⁻は2価の陰イオンであり、3価のPO₄³⁻より多くの物質量が必要になる。' },
+      { text: 'NaCl（塩化ナトリウム）', ok: false, why: '×：Cl⁻は1価の陰イオンなので凝析力が最も弱い。' }
+    ],
+    core: '疎水コロイドの凝析＝「反対符号のイオンの価数が大きいほど」少量で済む（シュルツ・ハーディーの法則）。',
+    swatch: { color: '#9a3412', label: 'Fe(OH)₃ 赤褐色コロイド' }
+  },
+  {
+    id: 'th_col_2', domain: 'theory', theme: 't_state_colloid', level: 2, type: 'flashcard',
+    prompt: '親水コロイドに多量の電解質を加えて沈殿させる現象を「凝析」という。',
+    oxAnswer: false,
+    flipFront: '「凝析」と「塩析」の違い',
+    flipBack: '凝析＝疎水コロイド＋少量の電解質 ／ 塩析＝親水コロイド＋多量の電解質',
+    core: '✕：正しくは「塩析」。親水コロイドは水和水を奪うため多量の電解質が必要。',
+    detail: '豆腐のにがり(MgCl₂)による凝固や、セッケン水にNaClを加えて析出させる操作が塩析の代表例。'
+  },
+  {
+    id: 'th_col_3', domain: 'theory', theme: 't_state_colloid', level: 2, type: 'choice4',
+    prompt: '実在気体が理想気体から最もずれにくい（理想気体に近い振る舞いをする）条件の組合せはどれか。',
+    choices: [
+      { text: '高温・低圧、かつ分子量が小さく極性のない気体（He, H₂など）', ok: true, why: '○：分子間力の影響を小さくするには高温・無極性、分子自身の体積を無視するには低圧が有利。' },
+      { text: '低温・高圧、かつ分子間力の大きい気体（NH₃, CO₂など）', ok: false, why: '×：低温・高圧・極性分子は分子間力と分子体積の影響が最大になり、理想気体から大きくずれる。' },
+      { text: '高温・高圧、かつ分子量の大きい気体', ok: false, why: '×：高圧では分子自身の体積が無視できなくなり、Z > 1 へずれやすい。' },
+      { text: '低温・低圧、かつ水素結合をもつ気体', ok: false, why: '×：低温で分子の熱運動が弱まると分子間力の影響が強く現れる。' }
+    ],
+    core: '実在気体が理想気体に近づく条件は「高温・低圧」＋「無極性・小分子量（He, H₂）」。'
+  },
+
+  // ===== t_eq_rate =====
+  {
+    id: 'th_eq_1', domain: 'theory', theme: 't_eq_rate', level: 1, type: 'flashcard',
+    prompt: '化学平衡に達している反応に正触媒を加えると、正反応の速度定数のみが大きくなり、平衡は右へ移動する。',
+    oxAnswer: false,
+    flipFront: '触媒が正反応・逆反応の速度と平衡に与える影響',
+    flipBack: '正・逆両方の活性化エネルギーを同じだけ下げ、平衡状態（収率）は変えずに到達時間を早める。',
+    core: '✕：触媒は正反応・逆反応の速度を「同じ割合」で大きくするため、平衡は移動しない。',
+    detail: 'ハーバー・ボッシュ法でも、Fe₃O₄触媒はNH₃の「平衡収率」を増やすのではなく、「平衡に達するまでの時間」を短縮する役割。'
+  },
+  {
+    id: 'th_eq_2', domain: 'theory', theme: 't_eq_rate', level: 2, type: 'choice4',
+    prompt: 'N₂(気) + 3H₂(気) ⇄ 2NH₃(気)（発熱反応）の平衡状態において、体積一定の容器にアルゴン(Ar)を加えると平衡はどうなるか。',
+    choices: [
+      { text: '移動しない（各気体の分圧が変わらないため）', ok: true, why: '○：体積一定ではN₂, H₂, NH₃の分圧・モル濃度が変化しないため平衡は動かない。' },
+      { text: '右（NH₃生成側）へ移動する（全圧が上がるため）', ok: false, why: '×：全圧が上がっても関与する気体の分圧が変わらなければ移動しない。' },
+      { text: '左（逆反応側）へ移動する（希釈されるため）', ok: false, why: '×：左へ移動するのは「全圧一定のまま」Arを加えて体積が膨張した時。' },
+      { text: '反応速度が0になり平衡が停止する', ok: false, why: '×：不活性気体は反応速度式や平衡定数に影響しない。' }
+    ],
+    core: '不活性気体(Ar等)添加：「体積一定」なら平衡移動なし、「全圧一定」なら体積増で分圧減＝分子数が増える側へ移動。'
+  },
+
+  // ===== t_acid_ox =====
+  {
+    id: 'th_ox_1', domain: 'theory', theme: 't_acid_ox', level: 1, type: 'choice4',
+    prompt: '二酸化硫黄(SO₂)と硫化水素(H₂S)を混合したときに起こる反応と、それぞれの働きの組合せとして正しいものはどれか。',
+    choices: [
+      { text: 'SO₂が酸化剤、H₂Sが還元剤として働き、黄色の単体硫黄(S)が析出する', ok: true, why: '○：SO₂(+4)が0へ還元され、H₂S(-2)が0へ酸化される（SO₂ + 2H₂S → 3S↓ + 2H₂O）。' },
+      { text: 'SO₂が還元剤、H₂Sが酸化剤として働き、硫酸(H₂SO₄)が生じる', ok: false, why: '×：H₂S(-2)は最低酸化数のため還元剤にしかなれない。' },
+      { text: '中和反応のみが起こり、硫化水素ナトリウムが生じる', ok: false, why: '×：どちらも酸性物質であり中和ではなく酸化還元反応が起きる。' },
+      { text: '反応はまったく起こらない', ok: false, why: '×：常温でも湿った状態では速やかに反応してS(黄)が析出する。' }
+    ],
+    core: 'SO₂は通常還元剤だが、より強い還元剤H₂Sに対しては酸化剤として働き、単体S（黄色）が析出する。',
+    swatch: { color: '#fde047', label: 'S 黄色単体析出' }
+  },
+  {
+    id: 'th_ox_2', domain: 'theory', theme: 't_acid_ox', level: 2, type: 'flashcard',
+    prompt: '硫酸酸性の過マンガン酸カリウム(KMnO₄)水溶液の反応では、赤紫色が無色（淡桃色）に変化する。',
+    oxAnswer: true,
+    flipFront: '酸性KMnO₄(aq)の酸化還元での色変化と半反応',
+    flipBack: 'MnO₄⁻（赤紫色, +7）→ Mn²⁺（ほぼ無色, +2）',
+    core: '○：強酸性のときMnO₄⁻(+7)はMn²⁺(+2)まで還元され、赤紫色が消える（自己指示薬になる）。',
+    detail: '中性・塩基性条件では黒褐色沈殿 MnO₂(+4) で止まるため、滴定では必ず希硫酸酸性にする。塩酸はCl⁻が酸化されるため不可。',
+    swatch: { color: '#a855f7', label: 'MnO₄⁻ 赤紫 → 無色' }
+  },
+
+  // ===== t_battery =====
+  {
+    id: 'th_bat_1', domain: 'theory', theme: 't_battery', level: 1, type: 'choice4',
+    prompt: '鉛蓄電池の放電時における正極・負極の質量変化と電解液の濃度の変化として正しいものはどれか。',
+    choices: [
+      { text: '正極・負極ともに質量が増加し、希硫酸の濃度は減少する', ok: true, why: '○：負極Pb→PbSO₄、正極PbO₂→PbSO₄となり両極ともSO₄²⁻を取り込んで質量増。H₂SO₄は消費され水が生じるため濃度減。' },
+      { text: '負極は質量が減少し、正極は質量が増加する', ok: false, why: '×：これはダニエル電池の特徴。鉛蓄電池は両極とも不溶性のPbSO₄に覆われる。' },
+      { text: '正極・負極ともに質量が減少し、希硫酸の濃度は増加する', ok: false, why: '×：逆。充電時には両極のPbSO₄が元に戻るため質量が減少する。' },
+      { text: '負極は質量が増加し、正極は質量が減少する', ok: false, why: '×：PbO₂(M=239)→PbSO₄(M=303)なので正極もSO₂分(+64)だけ質量が増加する。' }
+    ],
+    core: '鉛蓄電池（放電）：負極Pb(+32g/mol増)も正極PbO₂(+64g/mol増)も「両方重くなる」＋電解液は薄まる。',
+    diagramId: 'diag_lead_battery',
+    refTab: 'battery'
+  },
+  {
+    id: 'th_bat_2', domain: 'theory', theme: 't_battery', level: 2, type: 'flashcard',
+    prompt: 'ダニエル電池の放電中、素焼き板（または塩橋）を通して硫酸イオン(SO₄²⁻)は正極側から負極側へ移動する。',
+    oxAnswer: true,
+    flipFront: 'ダニエル電池の素焼き板を通るイオンの移動方向',
+    flipBack: 'SO₄²⁻(陰イオン) → 負極側へ ／ Zn²⁺(陽イオン) → 正極側へ',
+    core: '○：負極でZn²⁺が増えて正電荷過剰になるのを打ち消すため、陰イオン(SO₄²⁻)は負極側へ移動する。',
+    detail: '「陰イオンは負極(陽極ではない)へ移動」と覚えるのではなく、電気的中性を保つ向きで判断すると絶対に間違えない。',
+    diagramId: 'diag_daniell',
+    refTab: 'battery'
+  }
+
+  ,{
+    id: 'th_per_1', domain: 'theory', theme: 't_crystal', level: 1, type: 'choice4',
+    prompt: '周期表における周期的性質（同周期・同族での傾向）として正しいものはどれか。',
+    choices: [
+      { text: '同周期では右へ行くほど原子半径は小さくなり、電気陰性度は大きくなる（18族除く）', ok: true, why: '○：原子番号が増えると核電荷が大きくなり電子殻が引き締められるため原子半径は小さく、電気陰性度は大きくなる。' },
+      { text: '同周期では右へ行くほど原子半径が大きくなり、第1イオン化エネルギーは小さくなる', ok: false, why: '×：逆。同周期で右へ行くほど原子半径は小さく、第1イオン化エネルギーは大きくなる傾向がある。' },
+      { text: '電気陰性度が最大の元素はヘリウム(He)である', ok: false, why: '×：18族は共有電子対を引き寄せる力がほぼなく定義しない。電気陰性度最大はフッ素(F)。' },
+      { text: '同族では下へ行くほど第1イオン化エネルギーが大きくなる', ok: false, why: '×：下へ行くほど電子殻が増えて最外殻電子が核から離れるため、イオン化エネルギーは小さくなる。' }
+    ],
+    core: '周期表の鉄則：電気陰性度最大＝F、第1イオン化エネルギー最大＝He(18族)、原子半径最大＝左下(アルカリ金属)。',
+    diagramId: 'diag_periodic_trends',
+    refTab: 'periodic'
+  },
+  {
+    id: 'th_per_2', domain: 'theory', theme: 't_crystal', level: 2, type: 'flashcard',
+    prompt: '同じ電子配置をもつイオン（例：O²⁻, F⁻, Na⁺, Mg²⁺）では、原子番号が大きいほどイオン半径が小さくなる。',
+    oxAnswer: true,
+    flipFront: '等電子配置イオン（O²⁻, F⁻, Na⁺, Mg²⁺）のイオン半径の大小',
+    flipBack: 'O²⁻ ＞ F⁻ ＞ Na⁺ ＞ Mg²⁺（核の正電荷が大きいほど外側の電子を強く引きつけるため）',
+    core: '○：電子数が同じ(10個)なら、陽子数(原子番号)が多いほど電子雲を強く引き寄せるため半径が小さくなる。',
+    detail: '同元素で比べるときは「陰イオン ＞ 中性原子 ＞ 陽イオン」の順（電子増で反発増、電子減で殻減少）。',
+    diagramId: 'diag_periodic_trends',
+    refTab: 'periodic'
+  },
+  {
+    id: 'th_per_3', domain: 'theory', theme: 't_crystal', level: 3, type: 'choice4',
+    prompt: '第2周期の元素（Li〜Ne）において、第1イオン化エネルギーの大小関係で「隣り合う元素同士で逆転が起こるペア」の組合せはどれか。',
+    choices: [
+      { text: 'Be ＞ B および N ＞ O', ok: true, why: '○：Be(2s²閉殻)＞B(2p¹)、N(2p³半閉殻)＞O(2p⁴で電子対反発)のため、右隣よりわずかに大きくなる。' },
+      { text: 'Li ＞ Be および C ＞ N', ok: false, why: '×：これらは通常の右上がり傾向通り Be ＞ Li、N ＞ C となる。' },
+      { text: 'B ＞ C および F ＞ Ne', ok: false, why: '×：C ＞ B、Ne ＞ F であり逆転は起きない。' },
+      { text: 'O ＞ F および C ＞ N', ok: false, why: '×：F ＞ O、N ＞ C であり逆転は起きない。' }
+    ],
+    core: '第2周期イオン化エネルギーの例外逆転：「Be ＞ B」と「N ＞ O」（2族＞13族、15族＞16族）。'
+  }
+);
+
+</script>
+  <script>
+// ChemMaster v3 - 無機化学（工業製法・気体・元素・系統分離）
+window.CHEM_QUESTIONS = window.CHEM_QUESTIONS || [];
+window.CHEM_QUESTIONS.push(
+  // ===== i_gas =====
+  {
+    id: 'in_gas_1', domain: 'inorganic', theme: 'i_gas', level: 1, type: 'choice4',
+    prompt: 'アンモニア(NH₃)を実験室で発生させる方法と、その乾燥剤・捕集法の組合せとして正しいものはどれか。',
+    choices: [
+      { text: 'NH₄Cl + Ca(OH)₂を加熱 ／ ソーダ石灰で乾燥 ／ 上方置換', ok: true, why: '○：弱塩基の塩＋強塩基の加熱。塩基性気体なので塩基性乾燥剤(CaO/ソーダ石灰)、空気より軽く(M=17)水に易溶なので上方置換。' },
+      { text: 'NH₄Cl + Ca(OH)₂を加熱 ／ 濃硫酸で乾燥 ／ 上方置換', ok: false, why: '×：濃硫酸は酸なので塩基性のNH₃と反応して(NH₄)₂SO₄になり乾燥できない。' },
+      { text: 'NH₄Cl + Ca(OH)₂を加熱 ／ 塩化カルシウムで乾燥 ／ 上方置換', ok: false, why: '×：CaCl₂はNH₃と錯体(CaCl₂・8NH₃)を作るため、NH₃の乾燥には使えない。' },
+      { text: 'Cu + 希HNO₃ ／ ソーダ石灰で乾燥 ／ 水上置換', ok: false, why: '×：Cu + 希HNO₃で発生するのは一酸化窒素(NO)。' }
+    ],
+    core: 'NH₃の乾燥は「ソーダ石灰(またはCaO)」。濃硫酸(酸)・P₄O₁₀(酸性酸化物)・CaCl₂(付加化合物形成)はすべて不可。',
+    diagramId: 'diag_gas_collect',
+    refTab: 'gas'
+  },
+  {
+    id: 'in_gas_2', domain: 'inorganic', theme: 'i_gas', level: 2, type: 'flashcard',
+    prompt: '試験管内でNH₄ClとCa(OH)₂の固体を加熱してアンモニアを発生させるとき、試験管の口は少し上向きにして加熱する。',
+    oxAnswer: false,
+    flipFront: '固体加熱で気体を発生させる際の試験管の傾きと理由',
+    flipBack: '口を少し下向きにする（生成した水が加熱部に逆流して試験管が割れるのを防ぐため）。',
+    core: '✕：口は「少し下向き」にする。発生する水蒸気が管口付近で冷えて水滴となり、熱い底へ逆流して割れるのを防ぐ。',
+    detail: '2NH₄Cl + Ca(OH)₂ → CaCl₂ + 2NH₃↑ + 2H₂O のように水が生成するため必須の操作。'
+  },
+  {
+    id: 'in_gas_3', domain: 'inorganic', theme: 'i_gas', level: 2, type: 'choice4',
+    prompt: '塩素(Cl₂)を実験室で発生させる際、発生した気体を「水」と「濃硫酸」の順に洗気びんに通す理由として正しいものはどれか。',
+    choices: [
+      { text: '水に混入した塩化水素(HCl)を吸収させ、次に濃硫酸で水蒸気を除くため', ok: true, why: '○：加熱した濃塩酸から揮発したHClは水に極めて溶けやすく、Cl₂は溶けにくい。その後、水蒸気を濃硫酸で乾燥する。' },
+      { text: '水で水蒸気を除き、濃硫酸で塩化水素(HCl)を吸収させるため', ok: false, why: '×：役割と順番が逆。水に通した後に濃硫酸を通さないと湿ったままになる。' },
+      { text: '水で未反応のMnO₂を除き、濃硫酸で酸素(O₂)を除くため', ok: false, why: '×：MnO₂は不揮発性の固体であり気体に混入しない。' },
+      { text: '濃硫酸に先を通すとCl₂が分解して爆発するため', ok: false, why: '×：先が濃硫酸だと、後で水を通した時に結局Cl₂が湿ってしまう。' }
+    ],
+    core: 'Cl₂の精製順：「① 水（HCl除去） → ② 濃硫酸（乾燥）」。順番を逆にしてはならない。',
+    swatch: { color: '#bef264', label: 'Cl₂ 黄緑色・刺激臭' }
+  },
+
+  // ===== i_industry =====
+  {
+    id: 'in_ind_1', domain: 'inorganic', theme: 'i_industry', level: 1, type: 'choice4',
+    prompt: 'ハーバー・ボッシュ法によるアンモニア合成で用いられる触媒はどれか。',
+    choices: [
+      { text: '四酸化三鉄(Fe₃O₄)を主体とした触媒', ok: true, why: '○：ハーバー・ボッシュ法はFe₃O₄(還元してFeにする)が触媒。約400〜500℃・200〜300気圧。' },
+      { text: '酸化バナジウム(V) (V₂O₅)', ok: false, why: '×：V₂O₅は「接触法（硫酸製造）」でSO₂→SO₃の酸化に用いる触媒。' },
+      { text: '白金-ロジウム合金 (Pt-Rh)', ok: false, why: '×：Pt-Rhは「オストワルト法（硝酸製造）」でNH₃→NOの酸化に用いる触媒。' },
+      { text: 'ニッケル (Ni)', ok: false, why: '×：Niは主にアルケンや油脂への水素付加（硬化油製造）などに用いる触媒。' }
+    ],
+    core: '工業触媒の3定番：ハーバー(Fe₃O₄) ／ オストワルト(Pt) ／ 接触法(V₂O₅)。',
+    diagramId: 'flow_haber',
+    refTab: 'industry'
+  },
+  {
+    id: 'in_ind_2', domain: 'inorganic', theme: 'i_industry', level: 2, type: 'choice4',
+    prompt: 'ハーバー・ボッシュ法は発熱反応であるため低温ほど平衡上有利だが、実際には400〜500℃の比較的高温で行う。その理由として最も適切なものはどれか。',
+    choices: [
+      { text: '低温にすると反応速度が小さくなりすぎ、触媒も十分に働かないため', ok: true, why: '○：平衡収率（熱力学）と反応速度（速度論）のトレードオフを、触媒＋中温(400〜500℃)＋高圧で両立している。' },
+      { text: '高温にするほど平衡がNH₃生成側へ移動するため', ok: false, why: '×：発熱反応なので高温ほど平衡は逆(N₂+3H₂側)へ移動し、平衡収率自体は下がる。' },
+      { text: '400℃以下では生成したNH₃が固体化して配管が詰まるため', ok: false, why: '×：NH₃の融点は-77.7℃であり固体化しない。' },
+      { text: '高温の方が鉄触媒が酸素と反応しにくくなるため', ok: false, why: '×：反応系に酸素は含まれない（O₂は触媒毒になるため除去される）。' }
+    ],
+    core: 'ハーバー法が400〜500℃の理由：「低温では反応速度が遅すぎるから（平衡と速度の妥協点）」。',
+    diagramId: 'flow_haber',
+    refTab: 'industry'
+  },
+  {
+    id: 'in_ind_3', domain: 'inorganic', theme: 'i_industry', level: 2, type: 'choice4',
+    prompt: '接触法において、生成した三酸化硫黄(SO₃)を直接水ではなく「濃硫酸」に吸収させる理由として正しいものはどれか。',
+    choices: [
+      { text: '水に直接吸収させると発熱が大きく硫酸の霧(ミスト)となり吸収効率が落ちるため', ok: true, why: '○：濃硫酸に吸収させて発煙硫酸(H₂S₂O₇)にしたあと、希硫酸で薄めることで安全・効率的に濃硫酸を得る。' },
+      { text: 'SO₃は水と反応せず、濃硫酸としか反応しないため', ok: false, why: '×：SO₃は水と激しく反応する（むしろ反応熱が激しすぎるのが問題）。' },
+      { text: '水に溶かすと有毒な硫化水素(H₂S)が発生するため', ok: false, why: '×：酸化数+6のSO₃が水と反応しても還元されてH₂Sになることはない。' },
+      { text: '濃硫酸中のV₂O₅触媒を回収するため', ok: false, why: '×：V₂O₅は転化器内の固体触媒であり吸収塔には入らない。' }
+    ],
+    core: '接触法：SO₃は「濃硫酸」に吸収→「発煙硫酸」→希硫酸で希釈。水直接は発熱・ミスト化で不可。',
+    diagramId: 'flow_contact',
+    refTab: 'industry'
+  },
+  {
+    id: 'in_ind_4', domain: 'inorganic', theme: 'i_industry', level: 2, type: 'flashcard',
+    prompt: 'アンモニアソーダ法（ソルベー法）では、飽和食塩水にまずCO₂を吹き込んでから、次にNH₃を吹き込む。',
+    oxAnswer: false,
+    flipFront: 'ソルベー法で飽和NaCl水に気体を吹き込む順番とその理由',
+    flipBack: '① NH₃を先に溶かして塩基性にする → ② CO₂を大量に吸収させてHCO₃⁻を増やす。',
+    core: '✕：順番は「① NH₃ → ② CO₂」。中性・酸性の水にはCO₂が少ししか溶けないため、先にNH₃で塩基性にする。',
+    detail: 'NH₃とCO₂は回収して循環再利用するため、全体反応 2NaCl + CaCO₃ → Na₂CO₃ + CaCl₂ で消費されない。',
+    diagramId: 'flow_solvay',
+    refTab: 'industry'
+  },
+  {
+    id: 'in_ind_5', domain: 'inorganic', theme: 'i_industry', level: 3, type: 'multi',
+    prompt: '主要な工業的製法に関する記述として正しいものをすべて選べ。',
+    choices: [
+      { text: 'オストワルト法では、NO₂を温水に吸収させる際に副生するNOを酸化工程へ循環させる', ok: true, why: '○：3NO₂ + H₂O → 2HNO₃ + NO↑ で生じたNOを空気酸化に戻し、無駄なく硝酸にする。' },
+      { text: 'イオン交換膜法では、陰極室から陽極室へOH⁻が移動するのを防ぐため陽イオン交換膜を用いる', ok: true, why: '○：Na⁺のみを通しOH⁻を遮断することで、陽極のCl₂と反応してNaClOになるのを防ぎ、高純度NaOHを得る。' },
+      { text: '溶鉱炉（鉄の製錬）では、鉄鉱石(Fe₂O₃)はCOによってFe₃O₄→FeO→Feへと段階的に還元される', ok: true, why: '○：約400℃でFe₃O₄、約700℃でFeO、1000℃以上でFeへ還元される。' },
+      { text: 'アンモニアソーダ法で最終的に外部へ廃棄または副産物として残るのはNH₄Clである', ok: false, why: '×：NH₄ClはCa(OH)₂と反応させてNH₃を回収するため、唯一の副産物はCaCl₂。' },
+      { text: 'ホール・エルー法では、Al₂O₃の融点を上げるために氷晶石(Na₃AlF₆)を加える', ok: false, why: '×：Al₂O₃の融点(約2050℃)を「下げる」(約1000℃にする)ために氷晶石を加える。' }
+    ],
+    core: '工業製法の要：オストワルト(NO循環)・イオン交換膜(Na⁺のみ通過)・ソルベー(副産物CaCl₂)・ホールエルー(氷晶石で融点降下)。'
+  },
+
+  // ===== i_nonmetal =====
+  {
+    id: 'in_non_1', domain: 'inorganic', theme: 'i_nonmetal', level: 1, type: 'choice4',
+    prompt: 'ハロゲン単体のうち、常温・常圧で「液体」であるものはどれか。',
+    choices: [
+      { text: '臭素 (Br₂)：赤褐色の液体', ok: true, why: '○：F₂(淡黄・気)、Cl₂(黄緑・気)、Br₂(赤褐・液)、I₂(黒紫・固)。常温で液体の非金属単体はBr₂のみ。' },
+      { text: '塩素 (Cl₂)：黄緑色の液体', ok: false, why: '×：Cl₂は常温・常圧で黄緑色の気体。' },
+      { text: 'ヨウ素 (I₂)：黒紫色の液体', ok: false, why: '×：I₂は常温で黒紫色の固体（昇華性あり）。' },
+      { text: 'フッ素 (F₂)：淡黄色の液体', ok: false, why: '×：F₂は常温で淡黄色の気体。' }
+    ],
+    core: 'ハロゲンの状態と色：F₂(淡黄・気) → Cl₂(黄緑・気) → Br₂(赤褐・液) → I₂(黒紫・固)。',
+    swatch: { color: '#991b1b', label: 'Br₂ 赤褐色の液体' }
+  },
+  {
+    id: 'in_non_2', domain: 'inorganic', theme: 'i_nonmetal', level: 2, type: 'flashcard',
+    prompt: 'ハロゲン化水素(HF, HCl, HBr, HI)のうち、水溶液が弱酸を示すのはHF（フッ化水素酸）のみであり、ガラスを溶かす性質がある。',
+    oxAnswer: true,
+    flipFront: 'HFだけが弱酸である理由と特有の反応',
+    flipBack: 'H-F結合が強く電離しにくい(分子間水素結合も影響)。SiO₂と反応しH₂SiF₆を生じてガラスを溶かす。',
+    core: '○：HCl, HBr, HIは強酸だが、HFのみ弱酸。さらにSiO₂を溶かすためポリエチレン容器に保存する。',
+    detail: '反応式：SiO₂ + 6HF → H₂SiF₆ + 2H₂O（または SiO₂ + 4HF → SiF₄↑ + 2H₂O）。'
+  },
+
+  // ===== i_typical_metal =====
+  {
+    id: 'in_typ_1', domain: 'inorganic', theme: 'i_typical_metal', level: 1, type: 'choice4',
+    prompt: '両性元素（単体も酸化物も水酸化物も、酸にも強塩基にも溶けて水素や塩を生じる元素）の組合せはどれか。',
+    choices: [
+      { text: 'Al, Zn, Sn, Pb', ok: true, why: '○：「あ(Al)あ(Zn)す(Sn)ん(Pb)なり」で覚える4元素。単体はH₂を出して溶け、酸化物・水酸化物も酸・強塩基に溶ける。' },
+      { text: 'Fe, Cu, Ag, Au', ok: false, why: '×：Fe・Cu・Ag・Auはいずれも強塩基(NaOH)水溶液には溶けない。' },
+      { text: 'Na, K, Ca, Ba', ok: false, why: '×：アルカリ金属・アルカリ土類金属は強塩基ではなく水や酸と反応する。' },
+      { text: 'Mg, Ca, Al, Fe', ok: false, why: '×：MgやFeは強塩基水溶液には溶けない（Alのみ両性）。' }
+    ],
+    core: '両性元素は「Al, Zn, Sn, Pb」の4つ。うちZnは過剰のNH₃水にも錯イオン[Zn(NH₃)₄]²⁺を作って溶ける。'
+  },
+  {
+    id: 'in_typ_2', domain: 'inorganic', theme: 'i_typical_metal', level: 2, type: 'flashcard',
+    prompt: '炭酸水素ナトリウム(NaHCO₃)の水溶液は中性を示し、炭酸ナトリウム(Na₂CO₃)は強塩基性を示す。',
+    oxAnswer: false,
+    flipFront: 'NaHCO₃とNa₂CO₃の水溶液の液性',
+    flipBack: 'どちらも塩基性（ただしNa₂CO₃の方が強い塩基性：フェノールフタレインで赤、NaHCO₃は薄い赤）。',
+    core: '✕：NaHCO₃も加水分解(HCO₃⁻ + H₂O ⇄ H₂CO₃ + OH⁻)により「弱塩基性」を示す。',
+    detail: 'NaHCO₃を加熱すると 2NaHCO₃ → Na₂CO₃ + H₂O + CO₂↑ と分解するが、Na₂CO₃は加熱しても分解しない。'
+  },
+
+  // ===== i_transition =====
+  {
+    id: 'in_trn_1', domain: 'inorganic', theme: 'i_transition', level: 1, type: 'choice4',
+    prompt: 'Fe³⁺を含む水溶液にチオシアン酸カリウム(KSCN)水溶液を加えたときの変化はどれか。',
+    choices: [
+      { text: '血赤色の溶液になる', ok: true, why: '○：[Fe(SCN)]²⁺などの錯イオンにより血赤色溶液になる（沈殿ではない）。Fe³⁺の鋭敏な検出反応。' },
+      { text: '濃青色（ターンブル青/ベルリン青）の沈殿が生じる', ok: false, why: '×：濃青色沈殿はFe³⁺にヘキサシアノ鉄(II)酸カリウム K₄[Fe(CN)₆] を加えた時。' },
+      { text: '赤褐色の沈殿が生じる', ok: false, why: '×：赤褐色沈殿 Fe(OH)₃↓ はNaOHやNH₃水を加えた時。' },
+      { text: '暗緑色の沈殿が生じる', ok: false, why: '×：暗緑色（青白色〜緑白色）沈殿 Fe(OH)₂↓ はFe²⁺に塩基を加えた時。' }
+    ],
+    core: 'Fe³⁺ + KSCN → 血赤色「溶液」（沈殿ではない！）。K₄[Fe(CN)₆]なら濃青色「沈殿」。',
+    swatch: { color: '#b91c1c', label: '血赤色溶液' }
+  },
+  {
+    id: 'in_trn_2', domain: 'inorganic', theme: 'i_transition', level: 2, type: 'flashcard',
+    prompt: 'クロム酸イオン(CrO₄²⁻, 黄色)を含む水溶液に酸を加えると、二クロム酸イオン(Cr₂O₇²⁻, 赤橙色)に変化する。',
+    oxAnswer: true,
+    flipFront: 'CrO₄²⁻とCr₂O₇²⁻の平衡移動（pH変化）',
+    flipBack: '2CrO₄²⁻(黄) + 2H⁺ ⇄ Cr₂O₇²⁻(赤橙) + H₂O（酸性でCr₂O₇²⁻、塩基性でCrO₄²⁻）',
+    core: '○：酸化還元ではなく酸・塩基の平衡（Crの酸化数はどちらも+6）。酸で赤橙(Cr₂O₇²⁻)、塩基で黄(CrO₄²⁻)。',
+    detail: 'Pb²⁺やBa²⁺を加えると、難溶性のクロム酸塩（PbCrO₄黄、BaCrO₄黄）の沈殿が生じる。',
+    swatch: { color: '#ea580c', label: 'Cr₂O₇²⁻ 赤橙色' }
+  },
+
+  // ===== i_separation =====
+  {
+    id: 'in_sep_1', domain: 'inorganic', theme: 'i_separation', level: 2, type: 'choice4',
+    prompt: '金属イオンの系統分離で、H₂SでCuSを沈殿させた後のろ液に過剰のNH₃水を加える前に「煮沸」と「濃HNO₃添加」を行う理由の組合せはどれか。',
+    choices: [
+      { text: '煮沸で溶存H₂Sを追い出し、HNO₃でFe²⁺をFe³⁺に酸化して確実にFe(OH)₃として沈殿させるため', ok: true, why: '○：H₂Sが残ると塩基性でZnS等が沈殿してしまい、Fe²⁺のままだとH₂Sで還元されたFeがFe(OH)₃になりきらないため。' },
+      { text: '煮沸でAl³⁺を沈殿させ、HNO₃でCu²⁺を溶解させるため', ok: false, why: '×：Al³⁺は煮沸では沈殿しない。Cu²⁺はすでにCuSとして分離済み。' },
+      { text: '煮沸でHNO₃を分解し、NH₃水を中和させるため', ok: false, why: '×：順番も目的も逆。煮沸はH₂S除去、HNO₃はFe²⁺の酸化が目的。' },
+      { text: '煮沸でZn²⁺を酸化し、HNO₃でCa²⁺を錯イオンにするため', ok: false, why: '×：Zn²⁺は+2で安定、Ca²⁺はNH₃と錯イオンを作らない。' }
+    ],
+    core: '系統分離の第3段階の鉄則：「煮沸（H₂S追い出し）」＋「HNO₃（Fe²⁺→Fe³⁺酸化）」の後に過剰NH₃水。',
+    diagramId: 'flow_metal_sep',
+    refTab: 'separation'
+  },
+  {
+    id: 'in_sep_2', domain: 'inorganic', theme: 'i_separation', level: 3, type: 'flashcard',
+    prompt: '塩化銀(AgCl)の白色沈殿は、過剰のアンモニア水だけでなくチオ硫酸ナトリウム(Na₂S₂O₃)水溶液にも錯イオンを作って溶ける。',
+    oxAnswer: true,
+    flipFront: 'Ag⁺が作る代表的な錯イオン2つ（NH₃・S₂O₃²⁻）',
+    flipBack: '[Ag(NH₃)₂]⁺（ジアンミン銀(I)イオン）と [Ag(S₂O₃)₂]³⁻（ビス(チオスルファト)銀(I)酸イオン）',
+    core: '○：AgClはNH₃水にもNa₂S₂O₃にも溶ける。一方、AgIはNH₃水に不溶だがNa₂S₂O₃には溶ける。',
+    detail: '写真の定着液にNa₂S₂O₃が使われるのは、未反応のハロゲン化銀(AgBr等)を錯イオンとして溶かし去るため。'
+  }
+
+  ,{
+    id: 'in_flm_1', domain: 'inorganic', theme: 'i_typical_metal', level: 1, type: 'choice4',
+    prompt: '炎色反応において、カリウム(K)・銅(Cu)・カルシウム(Ca)・バリウム(Ba)が示す炎の色の組合せとして正しいものはどれか。',
+    choices: [
+      { text: 'K：赤紫 ／ Cu：青緑 ／ Ca：橙赤 ／ Ba：黄緑', ok: true, why: '○：リアカー(Li赤)なき(Na黄)K(赤紫)村、動力(Cu青緑)借りる(Ca橙赤)とうする(Sr紅)もくれない馬力(Ba黄緑)。' },
+      { text: 'K：黄 ／ Cu：黄緑 ／ Ca：赤 ／ Ba：青緑', ok: false, why: '×：黄はNa、赤はLi、CuとBaの緑系が逆になっている。' },
+      { text: 'K：赤紫 ／ Cu：黄緑 ／ Ca：紅 ／ Ba：青緑', ok: false, why: '×：紅はSr、CuとBaの色が逆。' },
+      { text: 'K：橙赤 ／ Cu：青緑 ／ Ca：黄 ／ Ba：赤紫', ok: false, why: '×：K・Ca・Baの色が入れ替わっている。' }
+    ],
+    core: '炎色反応：Li(赤)・Na(黄)・K(赤紫)・Cu(青緑)・Ca(橙赤)・Sr(紅)・Ba(黄緑)。',
+    diagramId: 'diag_flame_colors',
+    refTab: 'periodic'
+  },
+  {
+    id: 'in_flm_2', domain: 'inorganic', theme: 'i_typical_metal', level: 1, type: 'flashcard',
+    prompt: 'マグネシウム(Mg)やアルミニウム(Al)は炎色反応で特有の鮮やかな色を示す。',
+    oxAnswer: false,
+    flipFront: '代表的な典型金属のうち炎色反応を示さない主な元素',
+    flipBack: 'Mg, Al, Zn, Fe, Ag などは炎色反応（可視光の特徴的な発光）を示さない。',
+    core: '✕：Mg・Alなどは炎色反応を示さない（Mgは高温燃焼で強い白色光を出すが炎色反応ではない）。',
+    detail: '炎色反応は主に1族(Li, Na, K)、2族(Ca, Sr, Ba)、およびCuで観察される。',
+    diagramId: 'diag_flame_colors',
+    refTab: 'periodic'
+  },
+  {
+    id: 'in_all_1', domain: 'inorganic', theme: 'i_nonmetal', level: 1, type: 'multi',
+    prompt: '同素体をもつ代表的な非金属元素（SCOP）と、その同素体の特徴として正しいものをすべて選べ。',
+    choices: [
+      { text: '硫黄(S)：斜方硫黄・単斜硫黄・ゴム状硫黄（常温で最も安定なのは斜方硫黄）', ok: true, why: '○：斜方硫黄(S₈環状)と単斜硫黄(S₈)はCS₂に溶け、ゴム状硫黄(鎖状)は溶けない。' },
+      { text: '炭素(C)：ダイヤモンド・黒鉛・フラーレン（黒鉛のみ電気伝導性あり）', ok: true, why: '○：ダイヤモンドは正四面体(sp³)で絶縁体、黒鉛は層状で自由電子に似た電子をもち電気を通す。' },
+      { text: '酸素(O)：酸素(O₂)とオゾン(O₃)（オゾンは淡青色・特異臭で強い酸化力をもつ）', ok: true, why: '○：オゾンは湿ったヨウ化カリウムデンプン紙を青変させるほど強い酸化力がある。' },
+      { text: 'リン(P)：黄リン(P₄・自然発火するため水中保存)と赤リン(安定・マッチの側薬)', ok: true, why: '○：黄リンは猛毒で空気中で自然発火するため水中保存、赤リンは毒性が低く安定。' },
+      { text: '窒素(N)：常温で2種類の安定な同素体(N₂とN₄)が存在する', ok: false, why: '×：同素体をもつ代表は「S, C, O, P（スコップ）」。窒素はN₂のみで通常の同素体はない。' }
+    ],
+    core: '同素体の4元素＝「S・C・O・P（スコップ）」。黄リンは自然発火するため水中保存！',
+    refTab: 'periodic'
+  }
+);
+
+</script>
+  <script>
+// ChemMaster v3 - 有機化学（脂肪族・芳香族・分液分離・構造決定）
+window.CHEM_QUESTIONS = window.CHEM_QUESTIONS || [];
+window.CHEM_QUESTIONS.push(
+  // ===== o_aliphatic =====
+  {
+    id: 'or_ali_1', domain: 'organic', theme: 'o_aliphatic', level: 1, type: 'choice4',
+    prompt: 'ヨードホルム反応（I₂ + NaOH(aq)を加えて温めると黄色沈殿CHI₃が生じる）を示す構造の組合せはどれか。',
+    choices: [
+      { text: 'CH₃-CO-R または CH₃-CH(OH)-R（アセチル基・メチル基隣接2級アルコール型）', ok: true, why: '○：R=Hも可。CH₃CHO、エタノール、アセトン、2-プロパノールなどが陽性。' },
+      { text: 'H-CO-R または R-CHO（アルデヒド基をもつすべての化合物）', ok: false, why: '×：これは銀鏡反応・フェーリング反応の条件。ホルムアルデヒド(HCHO)はヨードホルム反応陰性。' },
+      { text: 'CH₃-COO-R（酢酸エステル全般）', ok: false, why: '×：酢酸エステル自体は陰性（ただし酢酸エチル等は加水分解でエタノールを生じ陽性になる場合があるが、基本構造条件はCH₃-CO-R/CH₃-CH(OH)-R）。' },
+      { text: '-COOH をもつカルボン酸全般', ok: false, why: '×：酢酸(CH₃COOH)などカルボン酸はヨードホルム反応を示さない。' }
+    ],
+    core: 'ヨードホルム反応：CH₃-CO-R と CH₃-CH(OH)-R（エタノール・アセトアルデヒド・アセトン・2-プロパノール等）で黄色沈殿 CHI₃。',
+    swatch: { color: '#fde047', label: 'CHI₃ 黄色沈殿(特異臭)' }
+  },
+  {
+    id: 'or_ali_2', domain: 'organic', theme: 'o_aliphatic', level: 2, type: 'flashcard',
+    prompt: 'エタノールに濃硫酸を加えて約160〜170℃で加熱すると、分子間脱水が起こってジエチルエーテルが生じる。',
+    oxAnswer: false,
+    flipFront: 'エタノール＋濃硫酸の反応温度による生成物の違い',
+    flipBack: '130〜140℃：分子間脱水 → ジエチルエーテル ／ 160〜170℃：分子内脱水 → エチレン',
+    core: '✕：160〜170℃は「分子内脱水（エチレン生成）」。ジエチルエーテルは130〜140℃の低温側で生じる。',
+    detail: '高温ほどエントロピー増大（分子数が増える脱水＝エチレン生成）が有利になるため、高温＝分子内脱水と覚える。'
+  },
+  {
+    id: 'or_ali_3', domain: 'organic', theme: 'o_aliphatic', level: 2, type: 'multi',
+    prompt: '銀鏡反応（アンモニア性硝酸銀水溶液で銀が析出）に対して陽性を示す物質をすべて選べ。',
+    choices: [
+      { text: 'アセトアルデヒド (CH₃CHO)', ok: true, why: '○：アルデヒド基(-CHO)をもつため還元性を示し陽性。' },
+      { text: 'ギ酸 (HCOOH)', ok: true, why: '○：カルボン酸だが構造中にアルデヒド基(-CHO)を含むため陽性（酢酸は陰性）。' },
+      { text: 'ギ酸メチル (HCOOCH₃)', ok: true, why: '○：ギ酸エステルも同様に -CHO 部分構造をもつため還元性を示し陽性。' },
+      { text: 'アセトン (CH₃COCH₃)', ok: false, why: '×：ケトンは酸化されにくいため銀鏡反応・フェーリング反応ともに陰性。' },
+      { text: '酢酸 (CH₃COOH)', ok: false, why: '×：-CHO をもたず還元性がないため陰性。' }
+    ],
+    core: '銀鏡反応の隠れ陽性：「ギ酸(HCOOH)」と「ギ酸エステル(HCOOR)」は-CHOを持つため陽性！'
+  },
+
+  // ===== o_aromatic =====
+  {
+    id: 'or_aro_1', domain: 'organic', theme: 'o_aromatic', level: 1, type: 'choice4',
+    prompt: 'フェノール(C₆H₅OH)の検出および反応として正しいものはどれか。',
+    choices: [
+      { text: '塩化鉄(III)水溶液を加えると青紫色〜赤紫色に呈色し、臭素水を加えると白色沈殿を生じる', ok: true, why: '○：FeCl₃呈色と2,4,6-トリブロモフェノール(白色沈殿)はフェノール類の定番検出。' },
+      { text: '炭酸水素ナトリウム(NaHCO₃)水溶液と反応して二酸化炭素(CO₂)を発生する', ok: false, why: '×：フェノールは炭酸(H₂CO₃)より弱い酸なので、NaHCO₃とは反応しない。' },
+      { text: 'アンモニア性硝酸銀水溶液を加えると銀鏡反応を示す', ok: false, why: '×：フェノールに還元性(-CHO)はなく銀鏡反応は陰性。' },
+      { text: 'さらし粉水溶液を加えると赤紫色に呈色する', ok: false, why: '×：さらし粉で赤紫色に呈色するのは「アニリン(C₆H₅NH₂)」の検出反応。' }
+    ],
+    core: 'フェノール：FeCl₃で呈色・Br₂水で2,4,6-トリブロモフェノール(白↓)。NaHCO₃には溶けない！',
+    diagramId: 'diag_benzene_o_m_p',
+    swatch: { color: '#7e22ce', label: 'FeCl₃ 青紫〜赤紫色' }
+  },
+  {
+    id: 'or_aro_2', domain: 'organic', theme: 'o_aromatic', level: 2, type: 'choice4',
+    prompt: 'サリチル酸に「無水酢酸」を反応させたときの生成物と、サリチル酸に「メタノール（濃硫酸触媒）」を反応させたときの生成物の組合せはどれか。',
+    choices: [
+      { text: '無水酢酸 → アセチルサリチル酸（解熱鎮痛剤） ／ メタノール → サリチル酸メチル（消炎鎮痛剤）', ok: true, why: '○：無水酢酸とはフェノール性-OHが反応してアセチルサリチル酸、メタノールとは-COOHが反応してサリチル酸メチルになる。' },
+      { text: '無水酢酸 → サリチル酸メチル ／ メタノール → アセチルサリチル酸', ok: false, why: '×：生成物が逆。' },
+      { text: 'どちらもフェノール性-OHが残るため、両生成物ともFeCl₃で呈色する', ok: false, why: '×：アセチルサリチル酸は-OHがエステル化されるためFeCl₃で呈色しない（サリチル酸メチルは-OHが残るため呈色する）。' },
+      { text: 'どちらもNaHCO₃と反応してCO₂を発生する', ok: false, why: '×：サリチル酸メチルは-COOHがエステル化されて消えるためNaHCO₃とは反応しない。' }
+    ],
+    core: 'サリチル酸誘導体：アセチルサリチル酸(-COOH残る→NaHCO₃○, FeCl₃×) ／ サリチル酸メチル(-OH残る→NaHCO₃×, FeCl₃○)。',
+    diagramId: 'diag_salicylic',
+    refTab: 'organic'
+  },
+
+  // ===== o_separation =====
+  {
+    id: 'or_sep_1', domain: 'organic', theme: 'o_separation', level: 2, type: 'choice4',
+    prompt: 'アニリン・フェノール・安息香酸・ニトロベンゼンが溶けたジエチルエーテル溶液に、最初に加えるべき試薬と水層に移る成分の組合せはどれか。',
+    choices: [
+      { text: '塩酸(HCl)を加える → 水層にアニリン塩酸塩(C₆H₅NH₃⁺Cl⁻)が移る', ok: true, why: '○：4成分で唯一の塩基であるアニリンを塩酸で塩にして水層へ抽出する（なお、NaHCO₃やNaOHの順に抜く方法もあるがHClが最定番）。' },
+      { text: 'NaOH(aq)を加える → 水層にフェノールとアニリンの両方が移る', ok: false, why: '×：NaOHでは安息香酸とフェノールの両方が同時に水層へ移って分離できず、アニリンは塩基なので反応しない。' },
+      { text: 'NaHCO₃(aq)を加える → 水層にフェノールが移る', ok: false, why: '×：NaHCO₃で水層に移るのは安息香酸（カルボン酸）。フェノールは炭酸より弱酸なのでエーテル層に残る。' },
+      { text: '水だけを加える → 上層に水層、下層にエーテル層が分かれる', ok: false, why: '×：ジエチルエーテルの密度は約0.71 g/cm³で水より軽いため、エーテル層が「上層」、水層が「下層」になる。' }
+    ],
+    core: '分液分離：上層＝エーテル(d≈0.71)、下層＝水(d≈1.0)。酸抽出順は必ず「NaHCO₃(安息香酸) → NaOH(フェノール)」！',
+    diagramId: 'diag_separatory',
+    refTab: 'organic'
+  },
+
+  // ===== o_structure =====
+  {
+    id: 'or_str_1', domain: 'organic', theme: 'o_structure', level: 2, type: 'flashcard',
+    prompt: '分子式 C₄H₈O₂ で表されるエステルのうち、加水分解して得られるカルボン酸が「銀鏡反応を示す」構造は2種類存在する。',
+    oxAnswer: true,
+    flipFront: 'C₄H₈O₂ のエステルのうち加水分解後のカルボン酸が銀鏡反応を示す構造',
+    flipBack: 'ギ酸プロピル(HCOOCH₂CH₂CH₃) と ギ酸イソプロピル(HCOOCH(CH₃)₂) の2種',
+    core: '○：銀鏡反応を示すカルボン酸＝ギ酸(HCOOH)。残りのC₃H₇基にはn-プロピルとイソプロピルの2異性体がある。',
+    detail: 'C₄H₈O₂ のエステル自体は全部で4種（ギ酸エステル2種＋酢酸エチル＋プロピオン酸メチル）。'
+  },
+  {
+    id: 'or_str_2', domain: 'organic', theme: 'o_structure', level: 3, type: 'choice4',
+    prompt: 'エステル A を濃NaOH水溶液と加熱（けん化）したところ、水に溶けやすい塩と気体（または蒸留で得られる揮発性成分）のみが得られ、その塩を酸性にしてもカルボン酸は析出しなかったが、アルコールBを酸化すると銀鏡反応陽性・ヨードホルム反応陽性の物質Cが生じた。Bとして正しいものはどれか。',
+    choices: [
+      { text: 'エタノール (CH₃CH₂OH)', ok: true, why: '○：酸化して銀鏡反応（アルデヒド）かつヨードホルム反応（CH₃-CO-）を示すCは「アセトアルデヒド(CH₃CHO)」のみ！よってBはエタノール。' },
+      { text: 'メタノール (CH₃OH)', ok: false, why: '×：酸化して生じるホルムアルデヒド(HCHO)は銀鏡反応陽性だが、ヨードホルム反応は陰性。' },
+      { text: '2-プロパノール (CH₃CH(OH)CH₃)', ok: false, why: '×：酸化して生じるアセトンはヨードホルム反応陽性だが、銀鏡反応は陰性。' },
+      { text: '1-プロパノール (CH₃CH₂CH₂OH)', ok: false, why: '×：酸化して生じるプロパナールは銀鏡反応陽性だが、CH₃-CO-を持たないためヨードホルム反応陰性。' }
+    ],
+    core: '構造決定の最強条件反射：「銀鏡反応 ○ かつ ヨードホルム反応 ○」のアルデヒド/ケトンは「アセトアルデヒド(CH₃CHO)」ただ1つ！'
+  }
+);
+
+</script>
+  <script>
+// ChemMaster v3 - 高分子化合物（糖・アミノ酸・合成高分子）
+window.CHEM_QUESTIONS = window.CHEM_QUESTIONS || [];
+window.CHEM_QUESTIONS.push(
+  // ===== p_sugar_amino =====
+  {
+    id: 'po_sug_1', domain: 'polymer', theme: 'p_sugar_amino', level: 1, type: 'choice4',
+    prompt: '二糖類のうち、還元性（フェーリング反応・銀鏡反応）を「示さない」ものはどれか。',
+    choices: [
+      { text: 'スクロース（ショ糖）', ok: true, why: '○：α-グルコースの1位とβ-フルクトースの2位の還元性基同士がグリコシド結合して塞がれているため非還元性。' },
+      { text: 'マルトース（麦芽糖）', ok: false, why: '×：右側のグルコース単位にヘミアセタール構造が残るため還元性を示す。' },
+      { text: 'セロビオース', ok: false, why: '×：β-グルコース2分子のβ-1,4結合で、片側の還元性末端が開環できるため還元性あり。' },
+      { text: 'ラクトース（乳糖）', ok: false, why: '×：ガラクトースとグルコースの結合で、グルコース側の1位が空いており還元性あり。' }
+    ],
+    core: '二糖類で還元性なし（非還元糖）は「スクロース（ショ糖）」のみ！他（マルトース・セロビオース・ラクトース・トレハロース以外）はすべて還元性あり。'
+  },
+  {
+    id: 'po_sug_2', domain: 'polymer', theme: 'p_sugar_amino', level: 2, type: 'flashcard',
+    prompt: 'アミノ酸は、等電点よりも「低いpH（酸性側）」の水溶液中では主に陰イオン（-COO⁻）として存在し、電気泳動で陽極側へ移動する。',
+    oxAnswer: false,
+    flipFront: 'アミノ酸のpHによるイオン形と電気泳動の移動先',
+    flipBack: 'pH < 等電点(酸性)：陽イオン(+NH₃-CH(R)-COOH) → 陰極へ移動 ／ pH > 等電点(塩基性)：陰イオン → 陽極へ移動',
+    core: '✕：酸性側(H⁺過剰)ではアミノ基がH⁺を受け取り「陽イオン」になるため、電気泳動では「陰極(－)」へ移動する。',
+    detail: '等電点では双性イオンの割合が最大となり、電気泳動で移動せず、水への溶解度も最小になる。'
+  },
+  {
+    id: 'po_sug_3', domain: 'polymer', theme: 'p_sugar_amino', level: 2, type: 'multi',
+    prompt: 'タンパク質・アミノ酸の呈色反応と検出対象の組合せとして正しいものをすべて選べ。',
+    choices: [
+      { text: 'ニンヒドリン反応（青紫色）：α-アミノ酸や末端アミノ基の検出', ok: true, why: '○：遊離のアミノ基と反応して赤紫〜青紫色に呈色する。' },
+      { text: 'ビウレット反応（赤紫色）：トリペプチド以上のペプチド結合(-CO-NH-)の検出', ok: true, why: '○：NaOH塩基性でCuSO₄を加えるとペプチド結合2個以上（トリペプチド以上）で赤紫色になる（ジペプチドは陰性）。' },
+      { text: 'キサントプロテイン反応（黄→NH₃で橙色）：ベンゼン環を含むアミノ酸の検出', ok: true, why: '○：チロシンやフェニルアラニンなどの芳香環が濃HNO₃でニトロ化されて黄色、さらに塩基で橙色になる。' },
+      { text: '硫黄の検出（黒色沈殿PbS）：システインやメチオニンなどSを含むタンパク質の検出', ok: true, why: '○：NaOHと加熱後に酢酸鉛(II)を加えるとPbSの黒色沈殿が生じる。' },
+      { text: 'ヨウ素デンプン反応（青紫色）：グリコーゲンのみの特異的検出', ok: false, why: '×：アミロースは濃青色、アミロペクチン・グリコーゲンは赤褐色〜赤紫色（さらにタンパク質反応ではない）。' }
+    ],
+    core: 'ビウレットは「トリペプチド以上（ペプチド結合2個以上）」で陽性、キサントプロテインは「濃HNO₃でベンゼン環がニトロ化」が急所。'
+  },
+
+  // ===== p_synthetic =====
+  {
+    id: 'po_syn_1', domain: 'polymer', theme: 'p_synthetic', level: 1, type: 'choice4',
+    prompt: '6,6-ナイロン（ポリアミド）の原料となる単量体の組合せはどれか。',
+    choices: [
+      { text: 'ヘキサメチレンジアミン と アジピン酸（縮合重合）', ok: true, why: '○：炭素数6のジアミン＋炭素数6のジカルボン酸がアミド結合(-CO-NH-)を作って縮合重合する。' },
+      { text: 'ε-カプロラクタム（開環重合）', ok: false, why: '×：ε-カプロラクタムを開環重合させて作るのは「6-ナイロン」。' },
+      { text: 'テレフタル酸 と エチレングリコール（縮合重合）', ok: false, why: '×：これはポリエチレンテレフタラート(PET・ポリエステル)の原料。' },
+      { text: 'p-フェニレンジアミン と テレフタル酸ジクロリド', ok: false, why: '×：これは高強度アラミド繊維（ケブラー）の原料。' }
+    ],
+    core: '6,6-ナイロン＝ヘキサメチレンジアミン(C6)＋アジピン酸(C6)の縮合重合。6-ナイロン＝ε-カプロラクタムの開環重合。'
+  },
+  {
+    id: 'po_syn_2', domain: 'polymer', theme: 'p_synthetic', level: 2, type: 'flashcard',
+    prompt: 'ポリエチレンテレフタラート(PET)やポリ酢酸ビニルは、加熱すると柔らかくなり再び冷やすと硬くなる熱可塑性樹脂である。',
+    oxAnswer: true,
+    flipFront: '熱可塑性樹脂と熱硬化性樹脂の見分け方',
+    flipBack: '熱可塑性＝鎖状高分子（PE, PP, PVC, PS, PET, ナイロン） ／ 熱硬化性＝三次元網目構造（フェノール樹脂, 尿素樹脂, メラミン樹脂）',
+    core: '○：PETは鎖状高分子なので熱可塑性。一方、ホルムアルデヒド(HCHO)と縮合するフェノール樹脂・尿素樹脂・メラミン樹脂は三次元網目構造の熱硬化性。',
+    detail: 'なお、PETボトルの原料であるPET樹脂はエステル結合を持つため、強塩基水溶液（NaOHなど）と加熱すると加水分解される。'
+  }
+);
+
+</script>
+  <script>
+// ChemMaster v3 - Interactive 2D SVG Flowchart Questions
+window.CHEM_FLOWCHARTS = [
+  {
+    id: 'fc_haber',
+    flowId: 'flow_haber',
+    domain: 'inorganic',
+    theme: 'i_industry',
+    level: 1,
+    title: 'ハーバー・ボッシュ法（アンモニア工業合成）',
+    refTab: 'industry',
+    steps: [
+      {
+        prompt: 'Step 1：N₂ + 3H₂ → 2NH₃ は分子数が減る（4→2）ため、圧縮機でどのような条件にするか？',
+        choices: [
+          { text: '高圧（200〜300気圧）にする', ok: true, why: '○：圧力を上げると分子数が減少する右（NH₃生成側）へ平衡が移動し、収率が上がる。' },
+          { text: '減圧（0.1気圧程度）にする', ok: false, why: '×：減圧すると分子数が増える左へ平衡が戻ってしまう。' },
+          { text: '常圧（1気圧）のまま冷却だけする', ok: false, why: '×：常圧では平衡が左に偏りすぎ、工業的な収率が得られない。' }
+        ]
+      },
+      {
+        prompt: 'Step 2：反応塔で用いる触媒と温度条件の組合せはどれか？',
+        choices: [
+          { text: 'Fe₃O₄ 主体触媒 ／ 400〜500℃', ok: true, why: '○：低温ほど平衡は有利だが反応速度が遅すぎるため、Fe₃O₄触媒で400〜500℃に保つ。' },
+          { text: 'V₂O₅ 触媒 ／ 450℃', ok: false, why: '×：V₂O₅は接触法（硫酸製造）の触媒。' },
+          { text: 'Pt-Rh 触媒 ／ 800℃', ok: false, why: '×：Pt-Rhはオストワルト法（硝酸製造）の触媒。' }
+        ]
+      },
+      {
+        prompt: 'Step 3：生成した混合ガス（N₂, H₂, NH₃）から NH₃ だけを取り出す方法は？',
+        choices: [
+          { text: '冷却器で冷やし、沸点の高い NH₃ だけを液化して分離する', ok: true, why: '○：NH₃は水素結合により沸点(-33.3℃)が高く、N₂・H₂より先に液体になる。' },
+          { text: '希硫酸に通して塩として沈殿させる', ok: false, why: '×：硫酸アンモニウムになってしまい、純粋な液体NH₃として回収できない。' },
+          { text: 'ソーダ石灰に吸着させて分離する', ok: false, why: '×：ソーダ石灰はNH₃を吸着しない乾燥剤。' }
+        ]
+      },
+      {
+        prompt: 'Step 4：液化せずに残った未反応の N₂ と H₂ はどう処理されるか？',
+        choices: [
+          { text: '圧縮機へ戻して循環再利用する', ok: true, why: '○：1回の通過での反応率は約15〜30%程度のため、未反応ガスをループ循環させるのが工業的ポイント。' },
+          { text: 'そのまま大気中へ放出する', ok: false, why: '×：水素製造コストが高く経済的に成り立たない。' },
+          { text: '燃焼させて水と窒素酸化物にする', ok: false, why: '×：原料ロスになるだけで無意味。' }
+        ]
+      }
+    ],
+    summary: 'ハーバー・ボッシュ法は「Fe₃O₄触媒・400〜500℃・200〜300気圧」「冷却でNH₃のみ液化」「未反応N₂・H₂の循環ループ」の3点が核です。'
+  },
+  {
+    id: 'fc_ostwald',
+    flowId: 'flow_ostwald',
+    domain: 'inorganic',
+    theme: 'i_industry',
+    level: 2,
+    title: 'オストワルト法（硝酸工業合成）',
+    refTab: 'industry',
+    steps: [
+      {
+        prompt: 'Step 1：NH₃ を空気(O₂)で酸化する最初の反応で使う触媒と温度は？',
+        choices: [
+          { text: 'Pt（白金-ロジウム）触媒 ／ 約800℃', ok: true, why: '○：4NH₃ + 5O₂ → 4NO + 6H₂O。極めて高温（約800℃）でPt触媒を通過させる。' },
+          { text: 'Fe₃O₄ 触媒 ／ 約450℃', ok: false, why: '×：これはハーバー・ボッシュ法の条件。' },
+          { text: 'V₂O₅ 触媒 ／ 約450℃', ok: false, why: '×：これは接触法の条件。' }
+        ]
+      },
+      {
+        prompt: 'Step 2：第1段階で生じる窒素酸化物の色と化学式は？',
+        choices: [
+          { text: 'NO（無色・水に難溶）', ok: true, why: '○：まず無色のNOが生じ、冷却後に空気中のO₂と自然に反応して赤褐色のNO₂になる。' },
+          { text: 'NO₂（赤褐色・水に易溶）', ok: false, why: '×：NO₂は第2段階でNOが酸化されて生じる気体。' },
+          { text: 'N₂O（無色・笑気ガス）', ok: false, why: '×：N₂Oは硝酸アンモニウムの熱分解などで生じる。' }
+        ]
+      },
+      {
+        prompt: 'Step 3：空気中のO₂で自然酸化されて生じる気体と色は？',
+        choices: [
+          { text: 'NO₂（赤褐色）', ok: true, why: '○：2NO + O₂ → 2NO₂（常温で速やかに酸化され赤褐色になる）。' },
+          { text: 'N₂O₃（青色）', ok: false, why: '×：低温でのみ安定な酸化物でオストワルト法の主経路ではない。' },
+          { text: 'N₂（無色）', ok: false, why: '×：O₂による酸化で還元体であるN₂になることはない。' }
+        ]
+      },
+      {
+        prompt: 'Step 4：NO₂ を温水に吸収させると HNO₃ とともに生じる副生ガスと、その扱いは？',
+        choices: [
+          { text: 'NO が副生し、酸化工程へ循環させて再利用する', ok: true, why: '○：3NO₂ + H₂O → 2HNO₃ + NO↑。副生NOをループで戻すため無駄なくHNO₃になる。' },
+          { text: 'N₂ が副生し、ハーバー・ボッシュ法へ送る', ok: false, why: '×：N₂は生じない。' },
+          { text: 'NH₃ が再生し、最初へ戻す', ok: false, why: '×：酸化数+4のNO₂から-3のNH₃は生じない。' }
+        ]
+      }
+    ],
+    summary: 'オストワルト法：総括式は NH₃ + 2O₂ → HNO₃ + H₂O。3NO₂ + H₂O → 2HNO₃ + NO で生じる NO を循環再利用するのが最重要ポイントです。'
+  },
+  {
+    id: 'fc_contact',
+    flowId: 'flow_contact',
+    domain: 'inorganic',
+    theme: 'i_industry',
+    level: 2,
+    title: '接触法（濃硫酸工業合成）',
+    refTab: 'industry',
+    steps: [
+      {
+        prompt: 'Step 1：硫黄(S)や黄鉄鉱(FeS₂)を燃焼させて最初に得られる気体は？',
+        choices: [
+          { text: 'SO₂（二酸化硫黄・刺激臭）', ok: true, why: '○：S + O₂ → SO₂ または 4FeS₂ + 11O₂ → 2Fe₂O₃ + 8SO₂。' },
+          { text: 'SO₃（三酸化硫黄）', ok: false, why: '×：単純な燃焼ではSO₂までしか酸化されず、SO₃にするには触媒が必要。' },
+          { text: 'H₂S（硫化水素・腐卵臭）', ok: false, why: '×：酸素中で燃焼するため酸化されてSO₂になる。' }
+        ]
+      },
+      {
+        prompt: 'Step 2：SO₂ を SO₃ へ酸化する際の触媒と温度は？',
+        choices: [
+          { text: 'V₂O₅（酸化バナジウム(V)）／ 約450℃', ok: true, why: '○：2SO₂ + O₂ ⇄ 2SO₃ は発熱反応のため、V₂O₅触媒を用いて450℃程度で行う。' },
+          { text: 'Fe₃O₄ ／ 約450℃', ok: false, why: '×：Fe₃O₄はハーバー・ボッシュ法の触媒。' },
+          { text: 'MnO₂ ／ 常温', ok: false, why: '×：MnO₂はH₂O₂分解やKClO₃分解の触媒。' }
+        ]
+      },
+      {
+        prompt: 'Step 3：生成した SO₃ は何に吸収させるか？',
+        choices: [
+          { text: '濃硫酸（H₂SO₄）に吸収させる', ok: true, why: '○：水に直接溶かすと発熱が大きく硫酸の霧(ミスト)となり吸収効率が悪いため、濃硫酸に吸収させる。' },
+          { text: '純水に直接吹き込んで吸収させる', ok: false, why: '×：激しい発熱とミスト発生で吸収が止まるため工業的に不可。' },
+          { text: '希塩酸に吸収させる', ok: false, why: '×：塩酸が混入して純粋な硫酸が得られない。' }
+        ]
+      },
+      {
+        prompt: 'Step 4：SO₃ を濃硫酸に吸収させてできた中間体は何と呼ばれるか？',
+        choices: [
+          { text: '発煙硫酸（H₂SO₄・nSO₃ / 二硫酸 H₂S₂O₇）', ok: true, why: '○：発煙硫酸をさらに希硫酸で薄めることで98%濃硫酸を安全に製造する。' },
+          { text: '亜硫酸（H₂SO₃）', ok: false, why: '×：亜硫酸はSO₂を水に溶かした弱酸。' },
+          { text: 'チオ硫酸（H₂S₂O₃）', ok: false, why: '×：酸化数の異なる別の硫黄のオキソ酸。' }
+        ]
+      }
+    ],
+    summary: '接触法の最大のひっかけは「SO₃を水ではなく濃硫酸に吸収させて発煙硫酸にする」工程と、触媒 V₂O₅ です。'
+  },
+  {
+    id: 'fc_solvay',
+    flowId: 'flow_solvay',
+    domain: 'inorganic',
+    theme: 'i_industry',
+    level: 2,
+    title: 'アンモニアソーダ法（ソルベー法）',
+    refTab: 'industry',
+    steps: [
+      {
+        prompt: 'Step 1：飽和食塩水(NaCl aq)に気体を吹き込む正しい順番は？',
+        choices: [
+          { text: '① NH₃を先に吹き込み、② 次に CO₂を吹き込む', ok: true, why: '○：CO₂は水に溶けにくいため、先にNH₃を溶かして塩基性にし、CO₂を大量に反応させてHCO₃⁻を増やす。' },
+          { text: '① CO₂を先に吹き込み、② 次に NH₃を吹き込む', ok: false, why: '×：酸性・中性ではCO₂の溶解量が少なくNaHCO₃が十分に沈殿しない。' },
+          { text: 'NH₃のみでよく、CO₂は後から固体CaCO₃で補う', ok: false, why: '×：炭酸イオン源として気体CO₂の吹き込みが必須。' }
+        ]
+      },
+      {
+        prompt: 'Step 2：この反応で溶解度が小さいため白色沈殿として析出する物質は？',
+        choices: [
+          { text: 'NaHCO₃（炭酸水素ナトリウム）', ok: true, why: '○：NaCl + NH₃ + CO₂ + H₂O → NaHCO₃↓ + NH₄Cl。これを加熱分解してNa₂CO₃を得る。' },
+          { text: 'Na₂CO₃（炭酸ナトリウム）', ok: false, why: '×：Na₂CO₃は溶解度が大きいため水溶液からは沈殿しない。' },
+          { text: 'NH₄Cl（塩化アンモニウム）', ok: false, why: '×：NH₄Clは溶解度が大きく、ろ液側に溶けて残る。' }
+        ]
+      },
+      {
+        prompt: 'Step 3：NH₄Cl から NH₃ を回収するために反応させる物質（石灰石 CaCO₃ 由来）は？',
+        choices: [
+          { text: 'Ca(OH)₂（水酸化カルシウム：CaCO₃加熱→CaO + H₂O で調製）', ok: true, why: '○：2NH₄Cl + Ca(OH)₂ → CaCl₂ + 2NH₃↑ + 2H₂O。弱塩基の塩＋強塩基でNH₃を追い出し最初へ戻す。' },
+          { text: 'CaCO₃ をそのまま冷却して加える', ok: false, why: '×：CaCO₃は不溶で弱塩基性もなくNH₄ClからNH₃を遊離できない。' },
+          { text: '濃H₂SO₄ を加える', ok: false, why: '×：強酸を加えてもNH₃は遊離しない（むしろ中和固定される）。' }
+        ]
+      },
+      {
+        prompt: 'Step 4：NH₃とCO₂を完全循環させたとき、最終的に外部へ残る唯一の副産物は？',
+        choices: [
+          { text: 'CaCl₂（塩化カルシウム）', ok: true, why: '○：総括式 2NaCl + CaCO₃ → Na₂CO₃ + CaCl₂。よって副産物はCaCl₂のみ。' },
+          { text: 'NH₄Cl（塩化アンモニウム）', ok: false, why: '×：NH₃回収に使われるため系外に廃棄されない。' },
+          { text: 'NaOH（水酸化ナトリウム）', ok: false, why: '×：ソルベー法ではNaOHは生成しない。' }
+        ]
+      }
+    ],
+    summary: 'ソルベー法：「①NH₃ → ②CO₂」「NaHCO₃↓」「CaCO₃→CaO→Ca(OH)₂でNH₃回収」「総括式 2NaCl + CaCO₃ → Na₂CO₃ + CaCl₂」をセットで定着させましょう。'
+  },
+  {
+    id: 'fc_ion_exchange',
+    flowId: 'flow_ion_exchange',
+    domain: 'inorganic',
+    theme: 'i_industry',
+    level: 2,
+    title: 'イオン交換膜法（NaOH・Cl₂・H₂製造）',
+    refTab: 'industry',
+    steps: [
+      {
+        prompt: 'Step 1：陽極室（炭素電極）で起こる電極反応はどれか？',
+        choices: [
+          { text: '2Cl⁻ → Cl₂↑ + 2e⁻', ok: true, why: '○：飽和NaCl水溶液の電気分解では、陽極でCl⁻が酸化されて黄緑色のCl₂が発生する。' },
+          { text: '2H₂O → O₂↑ + 4H⁺ + 4e⁻', ok: false, why: '×：高濃度のCl⁻が存在するため、水の酸化ではなくCl⁻の酸化が優先される。' },
+          { text: 'Na⁺ + e⁻ → Na', ok: false, why: '×：陽極では酸化反応が起こり、そもそもNa⁺は水中で還元されない。' }
+        ]
+      },
+      {
+        prompt: 'Step 2：陽極室と陰極室を仕切る膜の種類と通過するイオンは？',
+        choices: [
+          { text: '陽イオン交換膜（Na⁺のみを陰極室へ通す）', ok: true, why: '○：陽イオン(Na⁺)のみを通し、陰極室で生じたOH⁻が陽極室へ逆流してCl₂と反応(NaClO生成)するのを防ぐ。' },
+          { text: '陰イオン交換膜（Cl⁻とOH⁻を通す）', ok: false, why: '×：OH⁻が陽極室へ移るとCl₂と反応して次亜塩素酸塩ができ、高純度NaOHが得られない。' },
+          { text: '半透膜（水分子だけを通す）', ok: false, why: '×：イオンが移動できないと電気回路が成立せず電気分解が進まない。' }
+        ]
+      },
+      {
+        prompt: 'Step 3：陰極室（鉄電極）で起こる反応と生成物は？',
+        choices: [
+          { text: '2H₂O + 2e⁻ → H₂↑ + 2OH⁻（結果として高純度 NaOH(aq) を得る）', ok: true, why: '○：Na⁺よりもH₂Oの方が還元されやすいためH₂が発生し、残ったOH⁻と移動してきたNa⁺でNaOH(aq)になる。' },
+          { text: 'Na⁺ + e⁻ → Na（金属ナトリウムが析出）', ok: false, why: '×：水溶液中ではNa⁺は析出しない（溶融塩電解のときのみ）。' },
+          { text: 'Cl₂ + 2e⁻ → 2Cl⁻', ok: false, why: '×：陽イオン交換膜によりCl₂は陰極室へ来ない。' }
+        ]
+      }
+    ],
+    summary: 'イオン交換膜法：陽極＝Cl₂、陰極＝H₂とOH⁻、膜＝「陽イオン交換膜（Na⁺のみ通過、OH⁻の逆流防止）」が要です。'
+  },
+  {
+    id: 'fc_blast_furnace',
+    flowId: 'flow_blast_furnace',
+    domain: 'inorganic',
+    theme: 'i_industry',
+    level: 2,
+    title: '溶鉱炉による鉄の製錬',
+    refTab: 'industry',
+    steps: [
+      {
+        prompt: 'Step 1：炉上部（約400℃）で鉄鉱石 Fe₂O₃ が CO により最初に還元されて生じる酸化物は？',
+        choices: [
+          { text: 'Fe₃O₄（四酸化三鉄）', ok: true, why: '○：Fe₂O₃(酸化数+3) → Fe₃O₄(+8/3) → FeO(+2) → Fe(0) と段階的に還元される。' },
+          { text: 'FeO（酸化鉄(II)）', ok: false, why: '×：FeOになるのは次の段階（約700℃）。' },
+          { text: 'Fe(OH)₃', ok: false, why: '×：高温の乾式炉内に水酸化物は存在しない。' }
+        ]
+      },
+      {
+        prompt: 'Step 2：約700℃でさらに還元されて生じる酸化物と、1000℃以上で得られる鉄の名称は？',
+        choices: [
+          { text: 'FeO を経て、炭素を約4%含む「銑鉄」が得られる', ok: true, why: '○：溶鉱炉から出る鉄はCを多く含み硬くもろい「銑鉄」。これを転炉でO₂吹込みし「鋼」にする。' },
+          { text: 'FeO を経て、純度99.99%の「電解鉄」が得られる', ok: false, why: '×：コークス(C)が溶け込むため純鉄にはならない。' },
+          { text: 'FeS を経て「鋼」が得られる', ok: false, why: '×：Sは含まれない。' }
+        ]
+      },
+      {
+        prompt: 'Step 3：原料に石灰石(CaCO₃)を混ぜる目的は何か？',
+        choices: [
+          { text: '熱分解した CaO が鉱石中の酸性酸化物 SiO₂ と反応し、スラグ(CaSiO₃)として分離除去するため', ok: true, why: '○：CaO + SiO₂ → CaSiO₃。密度が鉄より小さいため溶融鉄の上に浮かび、簡単に分離できる。' },
+          { text: 'Fe₂O₃ を直接酸化するため', ok: false, why: '×：目的は「還元」であり酸化ではない。' },
+          { text: '炉内の温度を下げる冷却剤として入れる', ok: false, why: '×：温度は1000℃以上に保つ必要がある。' }
+        ]
+      }
+    ],
+    summary: '溶鉱炉は「Fe₂O₃ → Fe₃O₄ → FeO → Fe(銑鉄)」の段階還元と、石灰石(CaO)によるSiO₂のスラグ(CaSiO₃)除去が頻出です。'
+  },
+  {
+    id: 'fc_cumene',
+    flowId: 'flow_cumene',
+    domain: 'organic',
+    theme: 'o_aromatic',
+    level: 2,
+    title: 'クメン法（フェノール・アセトン同時合成）',
+    refTab: 'organic',
+    steps: [
+      {
+        prompt: 'Step 1：ベンゼンにプロペン(CH₃-CH=CH₂)を酸触媒で付加させて得られる化合物は？',
+        choices: [
+          { text: 'クメン（イソプロピルベンゼン）', ok: true, why: '○：ベンゼン環にイソプロピル基(-CH(CH₃)₂)が結合したクメンが生成する。' },
+          { text: 'トルエン（メチルベンゼン）', ok: false, why: '×：トルエンは炭素1個のメチル基。プロペンはC3。' },
+          { text: 'スチレン（ビニルベンゼン）', ok: false, why: '×：スチレンはエチレン付加後の脱水素で得る。' }
+        ]
+      },
+      {
+        prompt: 'Step 2：クメンを空気酸化(O₂)して得られる、-O-O- 結合をもつ中間体は？',
+        choices: [
+          { text: 'クメンヒドロペルオキシド', ok: true, why: '○：イソプロピル基のC-H結合にO₂が挿入され、過酸化物(-O-O-H)になる。' },
+          { text: '安息香酸', ok: false, why: '×：側鎖が完全酸化されるのはKMnO₄等を用いた場合。' },
+          { text: 'ベンゼンスルホン酸', ok: false, why: '×：スルホン化は濃硫酸を用いる反応。' }
+        ]
+      },
+      {
+        prompt: 'Step 3：中間体を希硫酸で酸分解すると、フェノールと同時に生成する副産物は？',
+        choices: [
+          { text: 'アセトン (CH₃COCH₃)', ok: true, why: '○：フェノール(C₆H₅OH)とアセトン(CH₃COCH₃)が1:1のモル比で同時に得られる。' },
+          { text: 'メタノール (CH₃OH)', ok: false, why: '×：3炭素のイソプロピル基由来なのでアセトン(C3)が生じる。' },
+          { text: '二酸化炭素 (CO₂)', ok: false, why: '×：炭素鎖は切れずアセトンとして回収される。' }
+        ]
+      }
+    ],
+    summary: 'クメン法：原料は「ベンゼン＋プロペン」。中間体「クメンヒドロペルオキシド」を希硫酸で分解し、「フェノール＋アセトン」を同時生成します。'
+  },
+  {
+    id: 'fc_metal_sep',
+    flowId: 'flow_metal_sep',
+    domain: 'inorganic',
+    theme: 'i_separation',
+    level: 2,
+    title: '金属イオンの系統分離',
+    refTab: 'separation',
+    steps: [
+      {
+        prompt: 'Step 1：混合溶液に希塩酸(HCl)を加えると生じる白色沈殿は？',
+        choices: [
+          { text: 'AgCl（白色沈殿）※Pb²⁺があればPbCl₂も沈殿', ok: true, why: '○：第1属（Ag⁺, Pb²⁺, Hg₂²⁺）が塩化物として沈殿。AgClは過剰NH₃水に溶解、PbCl₂は熱水に溶解。' },
+          { text: 'CuCl₂（青色沈殿）', ok: false, why: '×：CuCl₂は水に可溶（青緑〜青色溶液）。' },
+          { text: 'FeCl₃（赤褐色沈殿）', ok: false, why: '×：FeCl₃は水に可溶（黄褐色溶液）。' }
+        ]
+      },
+      {
+        prompt: 'Step 2：ろ液①（酸性のまま）に H₂S を通じて生じる黒色沈殿は？',
+        choices: [
+          { text: 'CuS（黒色沈殿）', ok: true, why: '○：酸性下ではS²⁻濃度が低いため、溶解度積が極めて小さいCuSのみが沈殿（ZnSやFeSは沈殿しない）。' },
+          { text: 'ZnS（白色沈殿）', ok: false, why: '×：ZnSは酸性下では沈殿せず、塩基性(Step 4)で沈殿する。' },
+          { text: 'FeS（黒色沈殿）', ok: false, why: '×：FeSも酸性下では沈殿しない。' }
+        ]
+      },
+      {
+        prompt: 'Step 3：煮沸・HNO₃酸化後に過剰の NH₃水を加えたとき、沈殿する組合せは？',
+        choices: [
+          { text: 'Fe(OH)₃（赤褐色）と Al(OH)₃（白色）', ok: true, why: '○：Fe³⁺とAl³⁺は過剰NH₃水でも錯イオンを作らず沈殿。一方Zn²⁺は[Zn(NH₃)₄]²⁺となってろ液へ残る。' },
+          { text: 'Zn(OH)₂（白色）と Fe(OH)₃（赤褐色）', ok: false, why: '×：Zn²⁺は過剰NH₃水で錯イオンを作って溶ける。' },
+          { text: 'Al(OH)₃（白色）のみ', ok: false, why: '×：Fe³⁺も水酸化物として沈殿する。' }
+        ]
+      },
+      {
+        prompt: 'Step 4：ろ液③（[Zn(NH₃)₄]²⁺ + Ca²⁺）から Zn²⁺ だけを白色沈殿として分離する試薬は？',
+        choices: [
+          { text: 'H₂S を通じる → ZnS↓（白色）', ok: true, why: '○：塩基性なのでS²⁻濃度が高く、ZnS(白)が沈殿する。残るCa²⁺はNa₂CO₃(または(NH₄)₂CO₃)でCaCO₃(白)として検出。' },
+          { text: 'HCl を加える → ZnCl₂↓（白色）', ok: false, why: '×：ZnCl₂は水に非常に溶けやすい。' },
+          { text: 'NaOH を加える → Zn(OH)₂↓（白色）', ok: false, why: '×：過剰NaOHでは両性水酸化物のZn(OH)₂は溶けてしまう。' }
+        ]
+      }
+    ],
+    summary: '金属系統分離の核心：「酸性＋H₂S＝CuSのみ」「塩基性＋過剰NH₃＝Znは溶けFe・Alは沈殿」「Fe(OH)₃とAl(OH)₃は過剰NaOHでAlだけ溶かす」。'
+  },
+  {
+    id: 'fc_aromatic_sep',
+    flowId: 'flow_aromatic_sep',
+    domain: 'organic',
+    theme: 'o_separation',
+    level: 2,
+    title: '芳香族4種の分液分離',
+    refTab: 'organic',
+    steps: [
+      {
+        prompt: 'Step 1：4種混合エーテル溶液に最初に HCl(aq) を加えて振り混ぜると、水層に移る成分は？',
+        choices: [
+          { text: 'アニリン（アニリン塩酸塩 C₆H₅NH₃⁺Cl⁻ として抽出）', ok: true, why: '○：4種の中で唯一の塩基であるため、HClと中和してイオン性の塩になり水層へ移る。' },
+          { text: '安息香酸（安息香酸ナトリウムとして抽出）', ok: false, why: '×：安息香酸は酸なので塩酸とは反応しない。' },
+          { text: 'ニトロベンゼン（中性塩として抽出）', ok: false, why: '×：ニトロベンゼンは中性で酸とも塩基とも反応せず最後までエーテル層に残る。' }
+        ]
+      },
+      {
+        prompt: 'Step 2：残ったエーテル層に NaHCO₃(aq) を加えると、水層に移る成分は？',
+        choices: [
+          { text: '安息香酸（C₆H₅COONa として抽出）', ok: true, why: '○：酸の強さは「カルボン酸 ＞ 炭酸 ＞ フェノール」。よって炭酸水素ナトリウムと反応するのは安息香酸のみ。' },
+          { text: 'フェノール（ナトリウムフェノキシドとして抽出）', ok: false, why: '×：フェノールは炭酸より弱酸なのでNaHCO₃では抽出できない。' },
+          { text: 'ニトロベンゼン', ok: false, why: '×：中性なので水層へ移らない。' }
+        ]
+      },
+      {
+        prompt: 'Step 3：さらに残ったエーテル層に NaOH(aq) を加えると、水層に移る成分は？',
+        choices: [
+          { text: 'フェノール（C₆H₅ONa として抽出、エーテル層にはニトロベンゼンが残る）', ok: true, why: '○：フェノールは強塩基NaOHとは中和して塩になり水層へ移る。水層にCO₂を通じるとフェノールが遊離する。' },
+          { text: 'ニトロベンゼン（水層へ移る）', ok: false, why: '×：ニトロベンゼンは中性なので最後までエーテル層に残る。' },
+          { text: 'アニリン（水層へ移る）', ok: false, why: '×：アニリンはStep 1で分離済み。' }
+        ]
+      }
+    ],
+    summary: '芳香族の分液分離は「HCl(塩基) → NaHCO₃(強めの酸＝カルボン酸) → NaOH(弱酸＝フェノール) → 残り(中性)」の順番が絶対です。'
+  }
+];
+
+</script>
+
+  <script>
+  (function () {
+    const STORAGE_PROG = 'chemmaster_v3_progress';
+    const STORAGE_CUSTOM = 'chemmaster_v3_custom';
+    const STORAGE_SETTINGS = 'chemmaster_v3_settings';
+
+    const state = {
+      mode: 'flashcard', // 'flashcard' | 'choice4' | 'flowchart' | 'multi'
+      fcSubMode: 'ox',   // 'ox' | 'flip'
+      levelFilter: 'ALL',
+      statusFilter: 'ALL',
+      selectedThemes: new Set(),
+      progress: {},
+      customQuestions: [],
+      redSheet: false,
+      refTab: 'periodic',
+      quiz: {
+        items: [],
+        idx: 0,
+        answered: false,
+        fcFlipped: false,
+        selectedMulti: new Set(),
+        flowStep: 0,
+        flowCompletedSteps: [],
+        flowStepAnswered: false,
+        flowStepCorrect: false,
+        flowMistakes: 0
+      }
+    };
+
+    // Safe Storage Helpers
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function allThemeIds() {
+      const ids = [];
+      (window.CHEM_DOMAINS || []).forEach(d => d.themes.forEach(t => ids.push(t.id)));
+      return ids;
+    }
+    function findThemeMeta(themeId) {
+      for (const d of (window.CHEM_DOMAINS || [])) {
+        for (const t of d.themes) {
+          if (t.id === themeId) return { domain: d, theme: t };
+        }
+      }
+      return null;
+    }
+
+    function getAllItemsForMode(mode) {
+      if (mode === 'flowchart') return window.CHEM_FLOWCHARTS || [];
+      const base = window.CHEM_QUESTIONS || [];
+      const all = base.concat(state.customQuestions || []);
+      return all.filter(q => q.type === mode);
+    }
+
+    function getAllKnowledgeItems() {
+      return (window.CHEM_QUESTIONS || []).concat(state.customQuestions || []).concat(window.CHEM_FLOWCHARTS || []);
+    }
+
+    // Retention Score (0..100) with forgetting curve decay
+    function getRetention(itemId, nowMs) {
+      const p = state.progress[itemId];
+      if (!p || !p.attempts) return { score: 0, status: 'unseen', decayed: false };
+      const now = nowMs || Date.now();
+      let base = 40;
+      if (p.streak >= 3) base = 100;
+      else if (p.streak === 2) base = 85;
+      else if (p.streak === 1) base = 65;
+      else base = Math.max(15, 40 - (p.wrongCount || 0) * 10);
+
+      if (p.ease === 'fuzzy') base = Math.min(base, 70);
+      if (p.ease === 'forgot') base = Math.min(base, 30);
+
+      let decayed = false;
+      if (p.lastCorrect && p.streak >= 1) {
+        const days = (now - p.lastCorrect) / (1000 * 60 * 60 * 24);
+        if (days >= 14) { base -= 30; decayed = true; }
+        else if (days >= 7) { base -= 18; decayed = true; }
+        else if (days >= 3) { base -= 8; decayed = true; }
+      }
+      const score = Math.max(0, Math.min(100, base));
+      let status = 'learning';
+      if (score >= 80 && !decayed) status = 'mastered';
+      else if (score < 60 || decayed) status = 'review';
+      return { score, status, decayed };
+    }
+
+    function recordAttempt(itemId, isCorrect, ease) {
+      const p = state.progress[itemId] || { attempts: 0, correct: 0, streak: 0, wrongCount: 0, pinned: false };
+      const now = Date.now();
+      p.attempts += 1;
+      p.lastSeen = now;
+      if (isCorrect) {
+        p.correct += 1;
+        p.streak = (p.streak || 0) + 1;
+        p.lastCorrect = now;
+        p.ease = ease || 'perfect';
+      } else {
+        p.streak = 0;
+        p.wrongCount = (p.wrongCount || 0) + 1;
+        p.ease = ease || 'forgot';
+      }
+      state.progress[itemId] = p;
+      saveJSON(STORAGE_PROG, state.progress);
+    }
+
+    function togglePin(itemId) {
+      const p = state.progress[itemId] || { attempts: 0, correct: 0, streak: 0, wrongCount: 0, pinned: false };
+      p.pinned = !p.pinned;
+      state.progress[itemId] = p;
+      saveJSON(STORAGE_PROG, state.progress);
+      return p.pinned;
+    }
+
+    // Filtered items for current mode, selectedThemes, levelFilter, statusFilter
+    function getFilteredItems(modeOverride) {
+      const items = getAllItemsForMode(modeOverride || state.mode);
+      return items.filter(it => {
+        if (!state.selectedThemes.has(it.theme)) return false;
+        if (state.levelFilter !== 'ALL' && String(it.level) !== String(state.levelFilter)) return false;
+        const r = getRetention(it.id);
+        const p = state.progress[it.id];
+        if (state.statusFilter === 'WEAK' && r.status === 'mastered') return false;
+        if (state.statusFilter === 'PINNED' && !(p && p.pinned)) return false;
+        return true;
+      });
+    }
+
+    // Next-Best-Topic Recommendation Engine
+    function computeRecommendation() {
+      const allItems = getAllKnowledgeItems();
+      const buckets = {};
+      allItems.forEach(it => {
+        const key = it.theme + '__' + it.level;
+        if (!buckets[key]) buckets[key] = { theme: it.theme, level: it.level, items: [] };
+        buckets[key].items.push(it);
+      });
+
+      const list = Object.values(buckets).map(b => {
+        let sum = 0, decayedCnt = 0, unseenCnt = 0, reviewCnt = 0;
+        b.items.forEach(it => {
+          const r = getRetention(it.id);
+          sum += r.score;
+          if (r.decayed) decayedCnt++;
+          if (r.status === 'unseen') unseenCnt++;
+          if (r.status === 'review') reviewCnt++;
+        });
+        const avg = Math.round(sum / b.items.length);
+        return { ...b, avg, decayedCnt, unseenCnt, reviewCnt };
+      });
+
+      // Priority 1: Decayed retention
+      const decayedBucket = list.filter(b => b.decayedCnt > 0).sort((a, b) => a.avg - b.avg)[0];
+      if (decayedBucket) {
+        const meta = findThemeMeta(decayedBucket.theme);
+        return {
+          theme: decayedBucket.theme, level: decayedBucket.level,
+          title: `${meta ? meta.theme.name : decayedBucket.theme}（Lv.${decayedBucket.level}）`,
+          reason: `忘却アラート：以前覚えた問題のうち${decayedBucket.decayedCnt}問が復習時期です（定着度 ${decayedBucket.avg}%）。`
+        };
+      }
+      // Priority 2: Lv.1 foundation gap (prefer i_industry, i_gas, i_separation, o_aromatic)
+      const lv1Gaps = list.filter(b => b.level === 1 && b.avg < 75).sort((a, b) => a.avg - b.avg);
+      if (lv1Gaps.length > 0) {
+        const target = lv1Gaps[0];
+        const meta = findThemeMeta(target.theme);
+        return {
+          theme: target.theme, level: 1,
+          title: `${meta ? meta.theme.name : target.theme}（Lv.1 基礎）`,
+          reason: `土台の穴埋め：Lv.1 の定着度が ${target.avg}% です。まず基礎反応・条件を固めましょう。`
+        };
+      }
+      // Priority 3: Step up to Lv.2 / Lv.3
+      const nextStep = list.filter(b => b.avg < 85).sort((a, b) => a.level - b.level || a.avg - b.avg)[0];
+      if (nextStep) {
+        const meta = findThemeMeta(nextStep.theme);
+        return {
+          theme: nextStep.theme, level: nextStep.level,
+          title: `${meta ? meta.theme.name : nextStep.theme}（Lv.${nextStep.level}）`,
+          reason: `ステップアップ：基礎が定着しているため、応用・条件分岐（定着度 ${nextStep.avg}%）へ進みましょう。`
+        };
+      }
+      return {
+        theme: 'i_industry', level: 'ALL',
+        title: '工業的製法・全範囲ミックス演習',
+        reason: '全範囲が高水準で定着しています！総仕上げの横断復習がおすすめです。'
+      };
+    }
+
+    function renderHome() {
+      // Mode counts
+      ['flashcard', 'choice4', 'flowchart', 'multi'].forEach(m => {
+        document.getElementById('cnt-' + m).textContent = getAllItemsForMode(m).length + '問';
+      });
+
+      // Recommendation
+      const rec = computeRecommendation();
+      document.getElementById('rec-main').textContent = rec.title;
+      document.getElementById('rec-reason').textContent = rec.reason;
+      document.getElementById('btn-start-rec').onclick = () => {
+        state.selectedThemes = new Set([rec.theme]);
+        state.levelFilter = String(rec.level);
+        state.statusFilter = 'ALL';
+        // Pick a mode that has items for this theme+level
+        const modes = ['choice4', 'flashcard', 'flowchart', 'multi'];
+        const chosen = modes.find(m => getFilteredItems(m).length > 0) || state.mode;
+        state.mode = chosen;
+        syncHomeControls();
+        startQuiz();
+      };
+
+      // Filtered items stats
+      const filtered = getFilteredItems();
+      let mastered = 0, review = 0, unseen = 0;
+      filtered.forEach(it => {
+        const r = getRetention(it.id);
+        if (r.status === 'mastered') mastered++;
+        else if (r.status === 'review' || r.status === 'learning') review++;
+        else unseen++;
+      });
+      document.getElementById('stat-mastered').textContent = mastered;
+      document.getElementById('stat-review').textContent = review;
+      document.getElementById('stat-unseen').textContent = unseen;
+      document.getElementById('stat-total').textContent = filtered.length;
+      const startBtn = document.getElementById('btn-start-quiz');
+      startBtn.textContent = `選択範囲で演習開始（${filtered.length}問）`;
+      startBtn.disabled = filtered.length === 0;
+
+      // Render Domain Cards
+      const container = document.getElementById('domains-container');
+      const modeItems = getAllItemsForMode(state.mode);
+      container.innerHTML = (window.CHEM_DOMAINS || []).map(dom => {
+        const chips = dom.themes.map(th => {
+          const thItems = modeItems.filter(it => it.theme === th.id && (state.levelFilter === 'ALL' || String(it.level) === String(state.levelFilter)));
+          const allThItems = getAllKnowledgeItems().filter(it => it.theme === th.id);
+          let retSum = 0;
+          allThItems.forEach(it => { retSum += getRetention(it.id).score; });
+          const avgRet = allThItems.length ? Math.round(retSum / allThItems.length) : 0;
+          const barColor = avgRet >= 80 ? '#34d399' : avgRet >= 40 ? '#38bdf8' : '#fbbf24';
+          const isSel = state.selectedThemes.has(th.id);
+          return `
+            <button class="theme-chip ${isSel ? 'selected' : ''}" data-theme="${th.id}">
+              <div class="theme-chip-top">
+                <span>${th.name}</span>
+                <span style="font-size:0.75rem;color:${barColor};">${avgRet}% (${thItems.length}問)</span>
+              </div>
+              <div class="theme-chip-sub">${th.desc}</div>
+              <div class="prog-track"><div class="prog-fill" style="width:${avgRet}%;background:${barColor};"></div></div>
+            </button>
+          `;
+        }).join('');
+        return `
+          <div class="domain-card">
+            <div class="domain-head">
+              <div class="domain-title">
+                <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${dom.color};"></span>
+                <span>${dom.name}</span>
+              </div>
+              <button class="pill" data-domain-toggle="${dom.id}">領域一括切替</button>
+            </div>
+            <div class="theme-grid">${chips}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function syncHomeControls() {
+      document.querySelectorAll('#mode-tabs .mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+      document.querySelectorAll('#level-filters .pill').forEach(b => b.classList.toggle('active', b.dataset.lv === state.levelFilter));
+      document.querySelectorAll('#status-filters .pill[data-st]').forEach(b => b.classList.toggle('active', b.dataset.st === state.statusFilter));
+      renderHome();
+    }
+
+    function startQuiz() {
+      const pool = getFilteredItems();
+      if (!pool.length) { showToast('条件に合う問題がありません'); return; }
+      // Sort weak/unseen first with slight shuffle
+      const sorted = pool.slice().sort((a, b) => {
+        const ra = getRetention(a.id).score;
+        const rb = getRetention(b.id).score;
+        if (Math.abs(ra - rb) > 15) return ra - rb;
+        return Math.random() - 0.5;
+      });
+      state.quiz = {
+        items: sorted,
+        idx: 0,
+        answered: false,
+        fcFlipped: false,
+        selectedMulti: new Set(),
+        flowStep: 0,
+        flowCompletedSteps: [],
+        flowStepAnswered: false,
+        flowStepCorrect: false,
+        flowMistakes: 0
+      };
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('bottom-bar').classList.add('hidden');
+      document.getElementById('view-quiz').classList.remove('hidden');
+      renderQuizCard();
+    }
+
+    function shuffleChoices(choices) {
+      const copy = choices.map((c, i) => ({ ...c, _origIdx: i }));
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderQuizCard() {
+      const q = state.quiz.items[state.quiz.idx];
+      if (!q) {
+        showToast('セッション完了！お疲れさまでした');
+        exitQuiz();
+        return;
+      }
+      const meta = findThemeMeta(q.theme);
+      document.getElementById('quiz-progress').textContent = `${state.quiz.idx + 1} / ${state.quiz.items.length}`;
+      document.getElementById('quiz-theme-name').textContent = meta ? meta.theme.name : q.theme;
+      const lvInfo = window.CHEM_LEVELS[q.level] || { label: 'Lv.' + q.level, color: '#38bdf8' };
+      const lvBadge = document.getElementById('quiz-lv-badge');
+      lvBadge.textContent = lvInfo.label;
+      lvBadge.style.color = lvInfo.color;
+      lvBadge.style.borderColor = lvInfo.color;
+
+      const p = state.progress[q.id];
+      document.getElementById('btn-quiz-pin').textContent = (p && p.pinned) ? '★' : '☆';
+      document.getElementById('btn-quiz-ref').onclick = () => openRefModal(q.refTab || 'industry');
+
+      const stage = document.getElementById('quiz-stage');
+      if (state.mode === 'flowchart') renderFlowchartCard(stage, q);
+      else if (state.mode === 'flashcard') renderFlashcardCard(stage, q);
+      else if (state.mode === 'choice4') renderChoice4Card(stage, q);
+      else if (state.mode === 'multi') renderMultiCard(stage, q);
+    }
+
+    function renderDiagramSnippet(q, masked) {
+      if (!q.diagramId) return '';
+      let svg = '';
+      if (window.SVG_LIBRARY.hasConcept(q.diagramId)) svg = window.SVG_LIBRARY.renderConceptSVG(q.diagramId, masked);
+      else if (window.SVG_LIBRARY.hasFlow(q.diagramId)) svg = window.SVG_LIBRARY.renderFlowSVG(q.diagramId, 0, !masked, []);
+      return svg ? `<div class="svg-box" data-zoomable="1">${svg}<div class="svg-zoom-hint">🔍 タップで拡大</div></div>` : '';
+    }
+
+    function renderFlashcardCard(stage, q) {
+      const isOx = state.fcSubMode === 'ox';
+      const subToggle = `
+        <div class="filter-row" style="margin-bottom:10px;">
+          <span class="filter-label">カード形式:</span>
+          <button class="pill ${isOx ? 'active' : ''}" id="btn-fc-ox">⭕ ○✕判定</button>
+          <button class="pill ${!isOx ? 'active' : ''}" id="btn-fc-flip">🔄 表→裏 想起</button>
+        </div>
+      `;
+      const diagramHtml = (state.quiz.answered || q.showDiagramBefore) ? renderDiagramSnippet(q, !state.quiz.answered) : '';
+      const swatchHtml = q.swatch ? `<div class="swatch-badge"><span class="swatch-dot" style="background:${q.swatch.color};"></span>${q.swatch.label}</div>` : '';
+
+      if (isOx) {
+        let body = `
+          ${subToggle}
+          <div class="card">
+            ${diagramHtml}
+            <div class="q-prompt">${q.prompt}</div>
+            ${!state.quiz.answered ? `
+              <div class="fc-actions">
+                <button class="btn-emerald" id="btn-ans-o">⭕ ○（正しい）</button>
+                <button class="btn-rose" id="btn-ans-x">❌ ✕（誤り）</button>
+              </div>
+            ` : `
+              <div class="answer-box">
+                <div style="font-weight:800;margin-bottom:6px;color:${state.quiz.lastOk ? 'var(--emerald)' : 'var(--rose)'};">
+                  ${state.quiz.lastOk ? '⭕ 正解！' : '❌ 不正解'}
+                </div>
+                ${swatchHtml}
+                <div class="core-line">${q.core}</div>
+                ${q.detail ? `<details class="detail-acc" ${state.quiz.lastOk ? '' : 'open'}><summary>原理・補足を詳しく見る</summary><p style="margin:6px 0 0;">${q.detail}</p></details>` : ''}
+              </div>
+              <div class="fc-actions">
+                <button id="btn-fc-again">🔁 もう一度あとで</button>
+                <button class="btn-primary" id="btn-next-q">次へ ＞</button>
+              </div>
+            `}
+          </div>
+        `;
+        stage.innerHTML = body;
+        document.getElementById('btn-fc-ox').onclick = () => { state.fcSubMode = 'ox'; state.quiz.answered = false; renderQuizCard(); };
+        document.getElementById('btn-fc-flip').onclick = () => { state.fcSubMode = 'flip'; state.quiz.answered = false; renderQuizCard(); };
+        if (!state.quiz.answered) {
+          document.getElementById('btn-ans-o').onclick = () => {
+            const ok = q.oxAnswer === true;
+            state.quiz.answered = true; state.quiz.lastOk = ok;
+            recordAttempt(q.id, ok, ok ? 'perfect' : 'forgot');
+            renderQuizCard();
+          };
+          document.getElementById('btn-ans-x').onclick = () => {
+            const ok = q.oxAnswer === false;
+            state.quiz.answered = true; state.quiz.lastOk = ok;
+            recordAttempt(q.id, ok, ok ? 'perfect' : 'forgot');
+            renderQuizCard();
+          };
+        } else {
+          document.getElementById('btn-fc-again').onclick = () => {
+            state.quiz.items.push(q);
+            state.quiz.idx++; state.quiz.answered = false;
+            renderQuizCard();
+          };
+          document.getElementById('btn-next-q').onclick = () => {
+            state.quiz.idx++; state.quiz.answered = false;
+            renderQuizCard();
+          };
+        }
+      } else {
+        // Flip mode
+        stage.innerHTML = `
+          ${subToggle}
+          <div class="card">
+            ${diagramHtml}
+            <div class="q-prompt">${q.flipFront || q.prompt}</div>
+            ${!state.quiz.answered ? `
+              <button class="btn-primary" style="width:100%;padding:12px;" id="btn-flip-reveal">答えをめくる（想起チェック）</button>
+            ` : `
+              <div class="answer-box">
+                ${swatchHtml}
+                <div class="core-line">${q.flipBack || q.core}</div>
+                <div style="font-size:0.84rem;color:#334155;margin-top:4px;">${q.core}</div>
+                ${q.detail ? `<details class="detail-acc"><summary>原理・補足を詳しく見る</summary><p style="margin:6px 0 0;">${q.detail}</p></details>` : ''}
+              </div>
+              <div class="fc-rate-3">
+                <button class="btn-rose" id="btn-rate-forgot">忘れた</button>
+                <button style="border-color:var(--amber);color:var(--amber);" id="btn-rate-fuzzy">曖昧</button>
+                <button class="btn-emerald" id="btn-rate-perfect">完璧</button>
+              </div>
+            `}
+          </div>
+        `;
+        document.getElementById('btn-fc-ox').onclick = () => { state.fcSubMode = 'ox'; state.quiz.answered = false; renderQuizCard(); };
+        document.getElementById('btn-fc-flip').onclick = () => { state.fcSubMode = 'flip'; state.quiz.answered = false; renderQuizCard(); };
+        if (!state.quiz.answered) {
+          document.getElementById('btn-flip-reveal').onclick = () => { state.quiz.answered = true; renderQuizCard(); };
+        } else {
+          document.getElementById('btn-rate-forgot').onclick = () => { recordAttempt(q.id, false, 'forgot'); state.quiz.items.push(q); state.quiz.idx++; state.quiz.answered = false; renderQuizCard(); };
+          document.getElementById('btn-rate-fuzzy').onclick = () => { recordAttempt(q.id, true, 'fuzzy'); state.quiz.idx++; state.quiz.answered = false; renderQuizCard(); };
+          document.getElementById('btn-rate-perfect').onclick = () => { recordAttempt(q.id, true, 'perfect'); state.quiz.idx++; state.quiz.answered = false; renderQuizCard(); };
+        }
+      }
+    }
+
+    function renderChoice4Card(stage, q) {
+      if (!state.quiz.shuffledChoices || state.quiz.shuffledForId !== q.id + '_' + state.quiz.idx) {
+        state.quiz.shuffledChoices = shuffleChoices(q.choices);
+        state.quiz.shuffledForId = q.id + '_' + state.quiz.idx;
+      }
+      const choices = state.quiz.shuffledChoices;
+      const letters = ['A', 'B', 'C', 'D'];
+      const diagramHtml = (state.quiz.answered || q.showDiagramBefore) ? renderDiagramSnippet(q, !state.quiz.answered) : '';
+      const swatchHtml = q.swatch ? `<div class="swatch-badge"><span class="swatch-dot" style="background:${q.swatch.color};"></span>${q.swatch.label}</div>` : '';
+      const pickedChoice = (state.quiz.pickedIdx >= 0) ? choices[state.quiz.pickedIdx] : null;
+      const isCorrect = pickedChoice && pickedChoice.ok;
+
+      stage.innerHTML = `
+        <div class="card">
+          ${!state.quiz.answered && q.showDiagramBefore ? diagramHtml : ''}
+          <div class="q-prompt">${q.prompt}</div>
+          <div class="choice-list">
+            ${choices.map((c, idx) => {
+              let cls = 'choice-btn';
+              if (state.quiz.answered) {
+                if (c.ok) cls += ' correct';
+                else if (state.quiz.pickedIdx === idx) cls += ' wrong';
+              }
+              return `
+                <button class="${cls}" data-cidx="${idx}" ${state.quiz.answered ? 'disabled' : ''}>
+                  <span><strong>${letters[idx]}.</strong> ${c.text}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${!state.quiz.answered ? `
+            <div style="margin-top:10px;text-align:right;">
+              <button id="btn-dont-know">わからない</button>
+            </div>
+          ` : `
+            <div class="answer-box">
+              <div style="font-weight:800;margin-bottom:4px;color:${isCorrect ? 'var(--emerald)' : 'var(--rose)'};">
+                ${isCorrect ? '⭕ 正解！' : (pickedChoice ? '❌ 不正解' : '💡 解答確認')}
+              </div>
+              ${pickedChoice && !pickedChoice.ok ? `<div style="font-size:0.82rem;color:#be123c;margin-bottom:6px;">選んだ選択肢：${pickedChoice.why}</div>` : ''}
+              ${swatchHtml}
+              <div class="core-line">${q.core}</div>
+              ${diagramHtml}
+              <details class="detail-acc">
+                <summary>各選択肢の○/×理由を詳しく見る</summary>
+                <div style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">
+                  ${choices.map((c, idx) => `<div style="font-size:0.8rem;color:${c.ok ? '#047857' : '#334155'};"><strong>${letters[idx]}.</strong> ${c.why}</div>`).join('')}
+                </div>
+              </details>
+            </div>
+            <div class="fc-actions">
+              <button id="btn-c4-ref">📖 図録</button>
+              <button class="btn-primary" id="btn-next-q">次へ ＞</button>
+            </div>
+          `}
+        </div>
+      `;
+
+      if (!state.quiz.answered) {
+        stage.querySelectorAll('.choice-btn').forEach(btn => {
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.cidx);
+            const ok = choices[idx].ok;
+            state.quiz.answered = true;
+            state.quiz.pickedIdx = idx;
+            recordAttempt(q.id, ok, ok ? 'perfect' : 'forgot');
+            renderQuizCard();
+          };
+        });
+        document.getElementById('btn-dont-know').onclick = () => {
+          state.quiz.answered = true;
+          state.quiz.pickedIdx = -1;
+          recordAttempt(q.id, false, 'forgot');
+          renderQuizCard();
+        };
+      } else {
+        document.getElementById('btn-c4-ref').onclick = () => openRefModal(q.refTab || 'industry');
+        document.getElementById('btn-next-q').onclick = () => {
+          state.quiz.idx++; state.quiz.answered = false; state.quiz.pickedIdx = -1;
+          renderQuizCard();
+        };
+      }
+    }
+
+    function renderFlowchartCard(stage, fc) {
+      const stepIdx = state.quiz.flowStep;
+      const totalSteps = fc.steps.length;
+      const allDone = stepIdx >= totalSteps;
+      const svgHtml = window.SVG_LIBRARY.renderFlowSVG(fc.flowId, stepIdx, allDone, state.quiz.flowCompletedSteps);
+
+      if (allDone) {
+        stage.innerHTML = `
+          <div class="card">
+            <div style="font-weight:800;color:var(--emerald);margin-bottom:8px;">✅ フローチャート完成！ — ${fc.title}</div>
+            <div class="svg-box" data-zoomable="1">${svgHtml}<div class="svg-zoom-hint">🔍 タップで拡大</div></div>
+            <div class="answer-box">
+              <div class="core-line">${fc.summary}</div>
+            </div>
+            <div class="fc-actions">
+              <button id="btn-fc-ref">📖 図録で確認</button>
+              <button class="btn-primary" id="btn-next-q">次のフローへ ＞</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('btn-fc-ref').onclick = () => openRefModal(fc.refTab || 'industry');
+        document.getElementById('btn-next-q').onclick = () => {
+          state.quiz.idx++;
+          state.quiz.flowStep = 0;
+          state.quiz.flowCompletedSteps = [];
+          state.quiz.flowStepAnswered = false;
+          state.quiz.flowMistakes = 0;
+          renderQuizCard();
+        };
+        return;
+      }
+
+      const step = fc.steps[stepIdx];
+      if (!state.quiz.flowShuffled || state.quiz.flowShuffledKey !== fc.id + '_' + stepIdx) {
+        state.quiz.flowShuffled = shuffleChoices(step.choices);
+        state.quiz.flowShuffledKey = fc.id + '_' + stepIdx;
+      }
+      const choices = state.quiz.flowShuffled;
+
+      stage.innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="color:var(--cyan);font-size:0.95rem;">${fc.title}</strong>
+            <span class="lv-badge">Step ${stepIdx + 1} / ${totalSteps}</span>
+          </div>
+          <div class="svg-box" data-zoomable="1">${svgHtml}<div class="svg-zoom-hint">🔍 タップで拡大</div></div>
+          <div class="q-prompt">${step.prompt}</div>
+          <div class="choice-list">
+            ${choices.map((c, i) => {
+              let cls = 'choice-btn';
+              if (state.quiz.flowStepAnswered) {
+                if (c.ok) cls += ' correct';
+                else if (state.quiz.flowPicked === i) cls += ' wrong';
+              }
+              return `
+                <button class="${cls}" data-fidx="${i}" ${state.quiz.flowStepAnswered ? 'disabled' : ''}>
+                  <span><strong>${i + 1}.</strong> ${c.text}</span>
+                  ${state.quiz.flowStepAnswered ? `<span class="choice-why">${c.why}</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${state.quiz.flowStepAnswered ? `
+            <div class="fc-actions" style="margin-top:12px;">
+              <button id="btn-flow-skip">次のフローへスキップ</button>
+              <button class="btn-primary" id="btn-flow-next-step">${stepIdx + 1 < totalSteps ? '次のステップへ ＞' : '完成図を見る ＞'}</button>
+            </div>
+          ` : `
+            <div style="margin-top:10px;text-align:right;">
+              <button id="btn-flow-skip">このフローをスキップ</button>
+            </div>
+          `}
+        </div>
+      `;
+
+      if (!state.quiz.flowStepAnswered) {
+        stage.querySelectorAll('.choice-btn').forEach(btn => {
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.fidx);
+            const ok = choices[idx].ok;
+            state.quiz.flowStepAnswered = true;
+            state.quiz.flowPicked = idx;
+            state.quiz.flowStepCorrect = ok;
+            if (!ok) state.quiz.flowMistakes = (state.quiz.flowMistakes || 0) + 1;
+            if (!state.quiz.flowCompletedSteps.includes(stepIdx)) {
+              state.quiz.flowCompletedSteps.push(stepIdx);
+            }
+            if (stepIdx + 1 >= totalSteps) {
+              const m = state.quiz.flowMistakes || 0;
+              recordAttempt(fc.id, m === 0, m === 0 ? 'perfect' : (m === 1 ? 'fuzzy' : 'forgot'));
+            }
+            renderQuizCard();
+          };
+        });
+      } else {
+        document.getElementById('btn-flow-next-step').onclick = () => {
+          state.quiz.flowStep++;
+          state.quiz.flowStepAnswered = false;
+          renderQuizCard();
+        };
+      }
+      document.getElementById('btn-flow-skip').onclick = () => {
+        state.quiz.idx++;
+        state.quiz.flowStep = 0;
+        state.quiz.flowCompletedSteps = [];
+        state.quiz.flowStepAnswered = false;
+        state.quiz.flowMistakes = 0;
+        renderQuizCard();
+      };
+    }
+
+    function renderMultiCard(stage, q) {
+      stage.innerHTML = `
+        <div class="card">
+          <div style="font-size:0.78rem;color:var(--amber);font-weight:700;margin-bottom:6px;">☑️ 当てはまるものをすべて選択してください</div>
+          <div class="q-prompt">${q.prompt}</div>
+          <div class="choice-list">
+            ${q.choices.map((c, idx) => {
+              const isSel = state.quiz.selectedMulti.has(idx);
+              let cls = 'choice-btn';
+              if (!state.quiz.answered && isSel) cls += ' selected';
+              if (state.quiz.answered) {
+                if (c.ok) cls += ' correct';
+                else if (isSel && !c.ok) cls += ' wrong';
+              }
+              return `
+                <button class="${cls}" data-midx="${idx}" ${state.quiz.answered ? 'disabled' : ''}>
+                  <span>${isSel ? '☑' : '☐'} <strong>${idx + 1}.</strong> ${c.text}</span>
+                  ${state.quiz.answered ? `<span class="choice-why">${c.why}</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${!state.quiz.answered ? `
+            <button class="btn-primary" style="width:100%;margin-top:12px;padding:11px;" id="btn-multi-judge">判定する</button>
+          ` : `
+            <div class="answer-box">
+              <div style="font-weight:800;margin-bottom:6px;color:${state.quiz.lastOk ? 'var(--emerald)' : 'var(--rose)'};">
+                ${state.quiz.lastOk ? '⭕ 完全正解！' : '❌ 過不足あり（各選択肢の○/×理由を確認）'}
+              </div>
+              <div class="core-line">${q.core}</div>
+            </div>
+            <button class="btn-primary" style="width:100%;margin-top:12px;padding:11px;" id="btn-next-q">次へ ＞</button>
+          `}
+        </div>
+      `;
+
+      if (!state.quiz.answered) {
+        stage.querySelectorAll('.choice-btn').forEach(btn => {
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.midx);
+            if (state.quiz.selectedMulti.has(idx)) state.quiz.selectedMulti.delete(idx);
+            else state.quiz.selectedMulti.add(idx);
+            renderQuizCard();
+          };
+        });
+        document.getElementById('btn-multi-judge').onclick = () => {
+          const allMatch = q.choices.every((c, idx) => c.ok === state.quiz.selectedMulti.has(idx));
+          state.quiz.answered = true;
+          state.quiz.lastOk = allMatch;
+          recordAttempt(q.id, allMatch, allMatch ? 'perfect' : 'forgot');
+          renderQuizCard();
+        };
+      } else {
+        document.getElementById('btn-next-q').onclick = () => {
+          state.quiz.idx++; state.quiz.answered = false; state.quiz.selectedMulti.clear();
+          renderQuizCard();
+        };
+      }
+    }
+
+    function exitQuiz() {
+      document.getElementById('view-quiz').classList.add('hidden');
+      document.getElementById('view-home').classList.remove('hidden');
+      document.getElementById('bottom-bar').classList.remove('hidden');
+      renderHome();
+    }
+
+    // Reference Modal
+    const REF_SECTIONS = [
+      {
+        tab: 'periodic', label: '周期表・炎色反応・元素',
+        items: [
+          {
+            title: '周期表と周期的性質のトレンド',
+            conceptId: 'diag_periodic_trends',
+            note: '電気陰性度最大は<span class="red-key">フッ素(F)</span>、第1イオン化エネルギー最大は<span class="red-key">ヘリウム(He)</span>。第2周期のイオン化エネルギー逆転は<span class="red-key">Be＞B</span>・<span class="red-key">N＞O</span>。'
+          },
+          {
+            title: '炎色反応（7元素の色）',
+            conceptId: 'diag_flame_colors',
+            note: 'Li(<span class="red-key">赤</span>)・Na(<span class="red-key">黄</span>)・K(<span class="red-key">赤紫</span>)・Cu(<span class="red-key">青緑</span>)・Ca(<span class="red-key">橙赤</span>)・Sr(<span class="red-key">紅</span>)・Ba(<span class="red-key">黄緑</span>)。Mg・Alは示さない。'
+          },
+          {
+            title: '主要族・元素と同素体（SCOP）まとめ',
+            note: `<table class="ref-table">
+              <tr><th>分類・族</th><th>代表元素・特徴</th></tr>
+              <tr><td><b>1族(アルカリ金属)</b></td><td>Li, Na, K。価電子1・軟らかく軽金属。水と激しく反応し<span class="red-key">H₂発生・強塩基</span>。灯油中保存。</td></tr>
+              <tr><td><b>2族(アルカリ土類等)</b></td><td>Be, Mg, Ca, Ba。Be(両性)・Mgは常温の水と反応しにくい。CaCO₃等は水に難溶。</td></tr>
+              <tr><td><b>17族(ハロゲン)</b></td><td>F₂(淡黄・気) / Cl₂(黄緑・気) / <span class="red-key">Br₂(赤褐・液)</span> / I₂(黒紫・固)。HFのみ<span class="red-key">弱酸</span>。</td></tr>
+              <tr><td><b>18族(貴ガス)</b></td><td>He, Ne, Ar。閉殻で安定。単原子分子。Heは不燃で気球、Arは電球封入ガス。</td></tr>
+              <tr><td><b>両性元素</b></td><td><span class="red-key">Al, Zn, Sn, Pb</span>。酸にも強塩基にも溶けてH₂発生。</td></tr>
+              <tr><td><b>同素体(SCOP)</b></td><td><span class="red-key">S</span>(斜方/単斜/ゴム状)・<span class="red-key">C</span>(ダイヤ/黒鉛/C₆₀)・<span class="red-key">O</span>(O₂/O₃)・<span class="red-key">P</span>(黄リン[水中保存]/赤リン)。</td></tr>
+            </table>`
+          }
+        ]
+      },
+      {
+        tab: 'industry', label: '工業的製法',
+        items: [
+          { title: 'ハーバー・ボッシュ法', flowId: 'flow_haber', note: '触媒：<span class="red-key">Fe₃O₄主体</span>、条件：<span class="red-key">400〜500℃・200〜300気圧</span>。未反応N₂・H₂は<span class="red-key">循環再利用</span>。' },
+          { title: 'オストワルト法', flowId: 'flow_ostwald', note: '触媒：<span class="red-key">Pt-Rh(約800℃)</span>。NO(無色)→NO₂(赤褐色)→温水でHNO₃＋副生<span class="red-key">NOを循環</span>。' },
+          { title: '接触法', flowId: 'flow_contact', note: '触媒：<span class="red-key">V₂O₅(約450℃)</span>。SO₃はミスト防止のため<span class="red-key">濃硫酸に吸収</span>して<span class="red-key">発煙硫酸</span>にする。' },
+          { title: 'アンモニアソーダ法（ソルベー法）', flowId: 'flow_solvay', note: '吹込み順：<span class="red-key">①NH₃ → ②CO₂</span>。沈殿は<span class="red-key">NaHCO₃</span>。唯一の副産物は<span class="red-key">CaCl₂</span>。' },
+          { title: 'イオン交換膜法', flowId: 'flow_ion_exchange', note: '<span class="red-key">陽イオン交換膜</span>で<span class="red-key">Na⁺のみ通過</span>させ、OH⁻の逆流を防ぐ。' },
+          { title: '溶鉱炉（鉄の製錬）', flowId: 'flow_blast_furnace', note: 'COによる段階還元：Fe₂O₃→<span class="red-key">Fe₃O₄</span>→<span class="red-key">FeO</span>→Fe(銑鉄)。SiO₂はCaOと<span class="red-key">CaSiO₃(スラグ)</span>で除去。' }
+        ]
+      },
+      {
+        tab: 'gas', label: '気体・実験装置',
+        items: [
+          { title: '気体の捕集法と乾燥剤', conceptId: 'diag_gas_collect', note: 'NH₃の乾燥は<span class="red-key">ソーダ石灰(CaO)</span>。濃硫酸・CaCl₂は反応するため不可。' },
+          { title: '蒸留装置とリービッヒ冷却器', conceptId: 'diag_liebig', note: '冷却水は<span class="red-key">下から入れて上から出す</span>。温度計の球部は<span class="red-key">枝口の高さ</span>。' }
+        ]
+      },
+      {
+        tab: 'battery', label: '電池・電気分解',
+        items: [
+          { title: 'ダニエル電池', conceptId: 'diag_daniell', note: '電子は<span class="red-key">Zn(負極)→Cu(正極)</span>。素焼き板を通るSO₄²⁻は<span class="red-key">負極側</span>へ移動。' },
+          { title: '鉛蓄電池', conceptId: 'diag_lead_battery', note: '放電時は両極とも<span class="red-key">PbSO₄</span>になり<span class="red-key">両極とも質量増加</span>、H₂SO₄濃度は減少。' }
+        ]
+      },
+      {
+        tab: 'separation', label: '金属系統分離',
+        items: [
+          { title: '金属イオンの系統分離', flowId: 'flow_metal_sep', note: '①HClで<span class="red-key">AgCl(白)</span>→②酸性H₂Sで<span class="red-key">CuS(黒)</span>→③煮沸+HNO₃+過剰NH₃で<span class="red-key">Fe(OH)₃(赤褐)・Al(OH)₃(白)</span>。' }
+        ]
+      },
+      {
+        tab: 'organic', label: '有機・分液分離',
+        items: [
+          { title: '芳香族4種の分液分離', flowId: 'flow_aromatic_sep', note: '順番：<span class="red-key">①HCl(アニリン) → ②NaHCO₃(安息香酸) → ③NaOH(フェノール)</span> → 残りニトロベンゼン。' },
+          { title: 'クメン法', flowId: 'flow_cumene', note: 'ベンゼン＋プロペン→<span class="red-key">クメン</span>→クメンヒドロペルオキシド→<span class="red-key">フェノール＋アセトン</span>。' },
+          { title: '分液漏斗と配向性', conceptId: 'diag_separatory', note: 'ジエチルエーテルは密度約0.71のため<span class="red-key">上層</span>、水層は<span class="red-key">下層</span>。' },
+          { title: 'サリチル酸誘導体の構造式', conceptId: 'diag_salicylic', note: '無水酢酸で<span class="red-key">アセチルサリチル酸</span>(-COOH残)、メタノールで<span class="red-key">サリチル酸メチル</span>(-OH残)。' },
+          { title: 'ベンゼン環の配向性', conceptId: 'diag_benzene_o_m_p', note: '-OH/-NH₂/-CH₃は<span class="red-key">o, p-配向性</span>、-NO₂/-COOHは<span class="red-key">m-配向性</span>。' }
+        ]
+      }
+    ];
+
+    function openRefModal(tabId) {
+      if (tabId) state.refTab = tabId;
+      document.getElementById('modal-ref').classList.add('open');
+      renderRefModal();
+    }
+
+    function renderRefModal() {
+      const kw = (document.getElementById('ref-search').value || '').trim().toLowerCase();
+      document.getElementById('ref-tabs').innerHTML = REF_SECTIONS.map(s =>
+        `<button class="pill ${s.tab === state.refTab && !kw ? 'active' : ''}" data-reftab="${s.tab}">${s.label}</button>`
+      ).join('');
+      const targetSections = kw ? REF_SECTIONS : REF_SECTIONS.filter(s => s.tab === state.refTab);
+      const html = targetSections.flatMap(s => s.items).filter(it => {
+        if (!kw) return true;
+        return (it.title + it.note).toLowerCase().includes(kw);
+      }).map(it => {
+        const svg = it.flowId ? window.SVG_LIBRARY.renderFlowSVG(it.flowId, 0, true, []) : (it.conceptId ? window.SVG_LIBRARY.renderConceptSVG(it.conceptId, false) : '');
+        return `
+          <div class="card">
+            <div style="font-weight:800;margin-bottom:8px;color:var(--cyan);">${it.title}</div>
+            ${svg ? `<div class="svg-box" data-zoomable="1">${svg}<div class="svg-zoom-hint">🔍 タップで拡大</div></div>` : ""}
+            <div style="font-size:0.86rem;line-height:1.6;">${it.note}</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('ref-content').innerHTML = html || '<p style="color:var(--muted);">該当する図録が見つかりません。</p>';
+    }
+
+    // Event Wiring
+    document.getElementById('mode-tabs').onclick = (e) => {
+      const btn = e.target.closest('.mode-tab');
+      if (!btn) return;
+      state.mode = btn.dataset.mode;
+      syncHomeControls();
+    };
+    document.getElementById('level-filters').onclick = (e) => {
+      const btn = e.target.closest('.pill');
+      if (!btn || !btn.dataset.lv) return;
+      state.levelFilter = btn.dataset.lv;
+      syncHomeControls();
+    };
+    document.getElementById('status-filters').onclick = (e) => {
+      const btn = e.target.closest('.pill[data-st]');
+      if (!btn) return;
+      state.statusFilter = btn.dataset.st;
+      syncHomeControls();
+    };
+    document.getElementById('btn-select-all-themes').onclick = () => {
+      state.selectedThemes = new Set(allThemeIds());
+      renderHome();
+    };
+    document.getElementById('btn-clear-themes').onclick = () => {
+      state.selectedThemes.clear();
+      renderHome();
+    };
+    document.getElementById('domains-container').onclick = (e) => {
+      const chip = e.target.closest('.theme-chip');
+      if (chip) {
+        const id = chip.dataset.theme;
+        if (state.selectedThemes.has(id)) state.selectedThemes.delete(id);
+        else state.selectedThemes.add(id);
+        renderHome();
+        return;
+      }
+      const domBtn = e.target.closest('[data-domain-toggle]');
+      if (domBtn) {
+        const dom = (window.CHEM_DOMAINS || []).find(d => d.id === domBtn.dataset.domainToggle);
+        if (!dom) return;
+        const allIn = dom.themes.every(t => state.selectedThemes.has(t.id));
+        dom.themes.forEach(t => allIn ? state.selectedThemes.delete(t.id) : state.selectedThemes.add(t.id));
+        renderHome();
+      }
+    };
+
+    document.getElementById('btn-start-quiz').onclick = startQuiz;
+    document.getElementById('btn-back-home').onclick = exitQuiz;
+    document.getElementById('btn-quiz-pin').onclick = () => {
+      const q = state.quiz.items[state.quiz.idx];
+      if (!q) return;
+      const pinned = togglePin(q.id);
+      document.getElementById('btn-quiz-pin').textContent = pinned ? '★' : '☆';
+      showToast(pinned ? 'ピン留めしました' : 'ピン留めを解除しました');
+    };
+
+    document.getElementById('btn-open-ref').onclick = () => openRefModal();
+    document.getElementById('btn-bottom-ref').onclick = () => openRefModal();
+    document.getElementById('btn-close-ref').onclick = () => document.getElementById('modal-ref').classList.remove('open');
+    document.getElementById('modal-ref').onclick = (e) => { if (e.target.id === 'modal-ref') document.getElementById('modal-ref').classList.remove('open'); };
+    document.getElementById('ref-tabs').onclick = (e) => {
+      const btn = e.target.closest('[data-reftab]');
+      if (!btn) return;
+      state.refTab = btn.dataset.reftab;
+      document.getElementById('ref-search').value = '';
+      renderRefModal();
+    };
+    document.getElementById('ref-search').oninput = renderRefModal;
+    document.getElementById('btn-toggle-red').onclick = () => {
+      state.redSheet = !state.redSheet;
+      document.body.classList.toggle('red-sheet-on', state.redSheet);
+      document.getElementById('btn-toggle-red').textContent = `🟥 赤シート: ${state.redSheet ? 'ON' : 'OFF'}`;
+      document.querySelectorAll('.red-key.peek').forEach(el => el.classList.remove('peek'));
+    };
+    document.getElementById('ref-content').onclick = (e) => {
+      if (e.target.classList.contains('red-key')) e.target.classList.toggle('peek');
+    };
+
+    // Settings Modal
+    document.getElementById('btn-open-settings').onclick = () => document.getElementById('modal-settings').classList.add('open');
+    document.getElementById('btn-close-settings').onclick = () => document.getElementById('modal-settings').classList.remove('open');
+    document.getElementById('modal-settings').onclick = (e) => { if (e.target.id === 'modal-settings') document.getElementById('modal-settings').classList.remove('open'); };
+    document.getElementById('btn-import-json').onclick = () => {
+      try {
+        const raw = document.getElementById('import-json-input').value.trim();
+        if (!raw) throw new Error('JSONを入力してください');
+        let parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) parsed = [parsed];
+        const valid = parsed.filter(q => q && q.id && q.theme && q.type && q.prompt && q.core);
+        if (valid.length === 0) throw new Error('必須項目(id, theme, type, prompt, core)が不足しています');
+        const map = new Map((state.customQuestions || []).map(q => [q.id, q]));
+        valid.forEach(q => {
+          if (!q.level) q.level = 1;
+          map.set(q.id, q);
+        });
+        state.customQuestions = Array.from(map.values());
+        saveJSON(STORAGE_CUSTOM, state.customQuestions);
+        document.getElementById('import-json-input').value = '';
+        renderHome();
+        showToast(`${valid.length}問を取り込みました（追加問題 計${state.customQuestions.length}問）`);
+      } catch (err) {
+        showToast('JSON形式エラー: ' + err.message);
+      }
+    };
+    document.getElementById('btn-clear-custom').onclick = () => {
+      state.customQuestions = [];
+      saveJSON(STORAGE_CUSTOM, []);
+      renderHome();
+      showToast('追加問題データを削除しました');
+    };
+    document.getElementById('btn-export-prog').onclick = () => {
+      const txt = JSON.stringify(state.progress);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('進捗JSONをコピーしました')).catch(() => showToast('コピーに失敗しました'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast('進捗JSONをコピーしました'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    };
+    document.getElementById('btn-reset-prog').onclick = () => document.getElementById('reset-confirm-row').classList.remove('hidden');
+    document.getElementById('btn-reset-cancel').onclick = () => document.getElementById('reset-confirm-row').classList.add('hidden');
+    document.getElementById('btn-reset-confirm').onclick = () => {
+      state.progress = {};
+      saveJSON(STORAGE_PROG, {});
+      document.getElementById('reset-confirm-row').classList.add('hidden');
+      renderHome();
+      showToast('学習進捗をリセットしました');
+    };
+
+    // SVG Tap-to-Zoom Lightbox
+    document.addEventListener('click', (e) => {
+      const box = e.target.closest('.svg-box[data-zoomable="1"], #ref-content .svg-box');
+      if (!box) return;
+      const svgEl = box.querySelector('svg');
+      if (!svgEl) return;
+      document.getElementById('svg-zoom-body').innerHTML = svgEl.outerHTML;
+      const zSvg = document.querySelector('#svg-zoom-body svg');
+      if (zSvg) { zSvg.style.width = '100%'; zSvg.style.minWidth = '340px'; zSvg.style.height = 'auto'; }
+      document.getElementById('modal-svg-zoom').classList.add('open');
+    });
+    document.getElementById('btn-close-zoom').onclick = () => document.getElementById('modal-svg-zoom').classList.remove('open');
+    document.getElementById('modal-svg-zoom').onclick = (e) => {
+      if (e.target.id === 'modal-svg-zoom') document.getElementById('modal-svg-zoom').classList.remove('open');
+    };
+
+    // Init
+    state.progress = loadJSON(STORAGE_PROG, {});
+    state.customQuestions = loadJSON(STORAGE_CUSTOM, []);
+    state.selectedThemes = new Set(allThemeIds());
+    renderHome();
+  })();
+  </script>
+</body>
+</html>
+```
